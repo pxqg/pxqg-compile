@@ -1,0 +1,33 @@
+.wrapper {
+    width: 100%;
+    height: fit-content;
+    display: flex;
+    align-items: center;
+}
+
+.label {
+    color: #BABCC1;
+    font-size: 18px;
+    font-weight: 600;
+    height: 100%;
+    width: 0;
+    flex-grow: 1;
+    display: flex;
+    align-items: center;
+}
+
+.input {
+    width: 77%;
+    height: 35px;
+    background-color: #FFFFFF;
+    border: 1px solid rgba(221, 223, 226, 1);
+    border-radius: 10px;
+    outline: none;
+    font-size: 14px;
+    box-sizing: border-box;
+    padding: 12px;
+}
+
+.input::placeholder {
+    color: rgba(186, 188, 193, 1);
+}

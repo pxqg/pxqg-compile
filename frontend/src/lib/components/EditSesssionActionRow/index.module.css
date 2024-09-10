@@ -1,0 +1,37 @@
+.wrapper {
+    width: 100%;
+    height: fit-content;
+    display: flex;
+    align-items: center;
+}
+
+.label {
+    color: #BABCC1;
+    font-size: 18px;
+    font-weight: 600;
+    height: 100%;
+    width: 0;
+    flex-grow: 1;
+    display: flex;
+    align-items: center;
+}
+
+.actions {
+    position: relative;
+    box-sizing: border-box;
+    min-height: 35px;
+    width: 77%;
+    border: 1px solid rgb(221, 223, 226);
+    border-radius: 10px;
+    padding: 0 10px;
+}
+
+.addAction {
+    height: 35px;
+    display: flex;
+    align-items: center;
+    color: #000000;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+}

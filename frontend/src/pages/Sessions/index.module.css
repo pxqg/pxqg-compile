@@ -1,0 +1,13 @@
+.wrapper {
+    box-sizing: border-box;
+    width: 100%;
+    height: fit-content;
+    max-height: 100%;
+    padding: 20px 40px;
+    margin: 20px 0;
+    display: flex;
+    flex-wrap: wrap;
+    row-gap: 10px;
+    column-gap: 80px;
+    overflow: auto;
+}

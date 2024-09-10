@@ -1,0 +1,40 @@
+.wrapper {
+    height: 35px;
+    width: 100%;
+    border-bottom: 1px solid rgb(221, 223, 226);
+    display: flex;
+    align-items: center;
+    color: #CCCBCB;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    position: relative;
+}
+
+.icon {
+    height: 20px;
+}
+
+.selectionWrapper {
+    display: flex;
+    flex-grow: 1;
+    max-width: 100%;
+    height: fit-content;
+    align-items: center;
+    box-sizing: border-box;
+}
+
+.actionName {
+    margin-left: 5px;
+    outline: none;
+    border: none;
+}
+
+.delete {
+    margin-left: auto;
+    display: none;
+}
+
+.delete.show {
+    display: block;
+}

@@ -1,0 +1,140 @@
+@value font from "../Layout/index.module.css";
+
+.container {
+    height: 98vh;
+    width: 100%;
+}
+
+.main {
+    height: 94%;
+    width: 100%;
+    display: flex;
+}
+
+.leftBar {
+    height: 100%;
+    width: 17%;
+    min-width: 130px;
+    max-width: 200px;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    box-sizing: border-box;
+    padding: 27px 17px;
+}
+
+.leftBar.mobile {
+    width: 280px;
+    min-width: 0px;
+}
+
+.leftBar.hide {
+    display: none;
+}
+
+.verticalDivider {
+    position: absolute;
+    top: 50%;
+    right: 0;
+    transform: translateY(-50%);
+    height: 92%;
+}
+
+.leftBarControl {
+    height: 100%;
+    width: 15px;
+    min-width: 15px;
+    background-color: #CCCBCB;
+    position: relative;
+}
+
+.rightArrow {
+    width: 15px;
+    height: 15px;
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+}
+
+.group {
+    margin-bottom: 10px;
+}
+
+.createGroup {
+    font-size: 17px;
+    width: 100%;
+    background-color: rgba(71, 156, 255, 1);
+    text-align: center;
+    height: 40px;
+    line-height: 40px;
+    box-shadow: 0px 0px 5px rgba(0, 0, 0, 0.25);
+    border-radius: 5px;
+    cursor: pointer;
+    color: #FFFFFF;
+}
+
+.sessionGroup {
+    box-sizing: border-box;
+    width: 90%;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    color: rgba(186, 188, 193, 1);
+}
+
+.sessionGroup.selected {
+    background-color: #FFFFFF;
+    text-align: left;
+    padding-left: 17px;
+    box-sizing: border-box;
+    border-radius: 5px;
+}
+
+.groupTitle {
+    composes: font;
+    font-size: 17px;
+    border: 0;
+    outline: none;
+    height: fit-content;
+    width: 60%;
+    background-color: transparent;
+    cursor: pointer;
+}
+
+.groupTitle.selected {
+    color: rgba(68, 96, 170, 1);
+}
+
+.icon {
+    height: 15px;
+    width: 15px;
+    margin-right: 5px;
+    display: none;
+}
+
+.pen {
+    margin-left: auto;
+}
+
+.sessionGroup:hover>.icon {
+    display: block;
+}
+
+.sessions {
+    width: 100%;
+    height: fit-content;
+    max-height: 100%;
+    box-sizing: border-box;
+    padding: 27px 40px;
+    display: flex;
+    flex-wrap: wrap;
+    row-gap: 10px;
+    column-gap: 80px;
+    overflow: auto;
+}
+
+.sessions.small {
+    column-gap: 40px;
+}

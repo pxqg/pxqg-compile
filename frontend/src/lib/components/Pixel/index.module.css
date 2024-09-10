@@ -1,0 +1,55 @@
+.wrapper {
+    height: fit-content;
+    box-sizing: border-box;
+    width: 100%;
+    padding: 0 5px;
+    margin-bottom: 10px;
+    position: relative;
+}
+
+.meta {
+    width: 100%;
+    height: fit-content;
+    display: flex;
+    justify-content: flex-start;
+    column-gap: 10px;
+    font-size: 12px;
+    color: #797979;
+    overflow: hidden;
+}
+
+.username {
+    font-weight: 700;
+}
+
+.pixelWrapper {
+    height: 18px;
+    font-size: 14px;
+    margin-bottom: 17px;
+    font-weight: 400;
+    width: 100%;
+    border: none;
+    background-color: transparent;
+    display: flex;
+    column-gap: 15px;
+}
+
+.pixelColor {
+    height: 18px;
+    width: 18px;
+}
+
+.delete {
+    color: black;
+    cursor: pointer;
+    position: absolute;
+    width: 20px;
+    height: 20px;
+    right: 0px;
+    top: 5px;
+    display: none;
+}
+
+.wrapper:hover > .delete {
+    display: block;
+}

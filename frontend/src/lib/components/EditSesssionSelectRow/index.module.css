@@ -1,0 +1,22 @@
+.wrapper {
+    width: 100%;
+    height: fit-content;
+    display: flex;
+    align-items: center;
+}
+
+.label {
+    color: #BABCC1;
+    font-size: 18px;
+    font-weight: 600;
+    height: 100%;
+    width: 0;
+    flex-grow: 1;
+    display: flex;
+    align-items: center;
+}
+
+.selectWrapper {
+    width: 77%;
+    height: 35px;
+}

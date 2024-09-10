@@ -1,0 +1,55 @@
+.wrapper {
+    height: fit-content;
+    box-sizing: border-box;
+    width: 100%;
+    padding: 0 5px;
+    margin-bottom: 10px;
+    position: relative;
+}
+
+.meta {
+    width: 100%;
+    height: fit-content;
+    display: flex;
+    justify-content: flex-start;
+    column-gap: 10px;
+    font-size: 12px;
+    color: #797979;
+    overflow: hidden;
+}
+
+.username {
+    font-weight: 700;
+}
+
+.message {
+    font-size: 15px;
+    width: 90%;
+    border: none;
+    background-color: transparent;
+    resize: none;
+    outline: none;
+    cursor: auto;
+}
+
+.icon {
+    color: black;
+    cursor: pointer;
+    position: absolute;
+    height: 20px;
+    top: 50%;
+    transform: translateY(-55%);
+    display: none;
+}
+
+.wrapper:hover > .icon {
+    display: block;
+}
+
+.edit {
+    right: 20px;
+}
+
+.delete {
+    right: 0px;
+}

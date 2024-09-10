@@ -1,0 +1,7 @@
+.wrapper {
+    height: fit-content;
+    box-sizing: border-box;
+    width: fit-content;
+    padding: 0 5px;
+    cursor: pointer;
+}

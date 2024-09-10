@@ -1,0 +1,49 @@
+.group {
+    width: 100%;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    box-sizing: border-box;
+    padding: 0 10px;
+    cursor: pointer;
+    color: rgba(186, 188, 193, 1);
+}
+
+.group.selected {
+    background-color: #FFFFFF;
+    text-align: left;
+    border-radius: 5px;
+    box-shadow: 0px 0px 5px rgba(0, 0, 0, 0.25);
+}
+
+.title {
+    font-size: 17px;
+    border: 0;
+    outline: none;
+    width: 60%;
+    background-color: transparent;
+    cursor: pointer;
+}
+
+.title.selected {
+    color: rgba(68, 96, 170, 1);
+}
+
+.title.editting {
+    cursor: text;
+}
+
+.icon {
+    height: 15px;
+    width: 15px;
+    margin-left: 5px;
+    display: none;
+}
+
+.group:hover>.icon {
+    display: block;
+}
+
+.leftmostIcon {
+    margin-left: auto;
+}
