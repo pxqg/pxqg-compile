@@ -27,6 +27,7 @@ export const LiveSession = () => {
     const messagesRef = useRef();
     const videoRef = useRef();
     const videoBlockerRef = useRef();
+    console.log(videoBlockerRef)
     const videoWrapperRef = useRef();
 
     useEffect(() => {
@@ -42,6 +43,10 @@ export const LiveSession = () => {
 
     const captureClick = e => {
         const { width: videoWidth, height: videoHeight, x: videoX, y: videoY } = videoBlockerRef.current.getBoundingClientRect();
+        console.log(videoWidth)
+        console.log(videoHeight)
+        console.log(videoX)
+        console.log(videoY)
         if(sessionType === SESSION_TYPE.STREAM) {
             const content = {
                 x: getPercentage((e.clientX - videoX) / videoWidth),

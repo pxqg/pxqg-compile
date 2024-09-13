@@ -35,6 +35,7 @@ export const Tabs = (props) => {
     >
         {tabs.map((tab, i) => {
             return <span
+                key={tab}
                 className={cx(styles.tab, customTabClass, {
                     [styles.selected]: selected === tab,
                     [styles.mobile]: isMobile

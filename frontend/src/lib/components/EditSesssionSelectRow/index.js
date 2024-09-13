@@ -41,8 +41,14 @@ EditSessionSelectRow.propTypes = {
     placeholder: PropTypes.string, // placeholder of the dropdown select
     className: PropTypes.string, // custom className of the wrapper element
     isMulti: PropTypes.bool, // if the dropdown select is a multi select
-    defaultValue: PropTypes.object, // default value of the dropdown select
-    value: PropTypes.object, // controlled selected value of the dropdown select
+    defaultValue: PropTypes.oneOfType([
+        PropTypes.array,
+        PropTypes.object
+    ]), // default value of the dropdown select
+    value: PropTypes.oneOfType([
+        PropTypes.array,
+        PropTypes.object
+    ]), // controlled selected value of the dropdown select
     onChange: PropTypes.func, // function that is called when the selection of the dropdown select is changed
     options: PropTypes.array, // options of the dropdown select
 }

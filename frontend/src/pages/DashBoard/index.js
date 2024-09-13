@@ -40,6 +40,7 @@ export const DashBoard = () => {
                     {width < 900 ? '+ Create' : '+ Create Group'}
                 </div>
                 {groups?.map(({ group_id, title }) => <Group 
+                    key={group_id}
                     groupId={group_id}
                     title={title}
                     className={cx(styles.group)}
@@ -67,6 +68,7 @@ export const DashBoard = () => {
                 ? 'Create a group first'
                 : <>
                     {sessions?.map(session => <Session 
+                        key={session.session_id}
                         type={session.type}
                         title={session.title}
                         sessionId={session.session_id}
