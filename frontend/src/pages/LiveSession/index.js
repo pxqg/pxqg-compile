@@ -35,7 +35,7 @@ export const LiveSession = () => {
     }, [messages]);
 
     const renderVideo = () => {
-        if(sessionType === SESSION_TYPE.VIDEO) return <LiveSessionVideo socket={socket} ref={videoRef}/>;
+        if(sessionType === SESSION_TYPE.VIDEO) return <LiveSessionVideo socket={socket} sendMessage={sendMessage} ref={videoRef}/>;
         else if(sessionType === SESSION_TYPE.STREAM) return <LiveSessionYoutube socket={socket} sendMessage={sendMessage} ref={{ videoRef, videoWrapperRef }} />;
         else if(sessionType === SESSION_TYPE.CHAT) return <LiveSessionChat socket={socket} ref={videoRef}/>
         else return <></>
@@ -106,7 +106,7 @@ export const LiveSession = () => {
                         className={cx(styles.textArea)}
                         ref={textAreaRef}
                     />
-                    <img src={SendIcon} className={cx(styles.sendIcon)} onClick={() => {
+                    <img src={SendIcon} alt = "Send message" className={cx(styles.sendIcon)} onClick={() => {
                         sendMessage({ message: textAreaRef.current.value });
                         textAreaRef.current.value = '';
                     }}/>

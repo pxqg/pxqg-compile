@@ -1,21 +1,63 @@
 import classNames from 'classnames/bind';
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import UnmuteIcon from '../../../assets/icons/unmute.svg';
 import MuteIcon from '../../../assets/icons/mute.svg';
-import { useLiveVideo, useSessionVideo, useWindowSize } from '../../hooks';
+import { useLiveVideo, useSessionVideo, useWindowSize, usePrompts } from '../../hooks';
 import styles from './index.module.css';
 import PropTypes from 'prop-types';
+import { getPromptsMap } from '../../util';
 const cx = classNames.bind(styles);
 
 // This component contains the video element and the mute/unmute img element for a LiveSession page of the video type
 export const LiveSessionVideo = React.forwardRef((props, videoRef) => {
     const {
-        socket
+        socket,
+        sendMessage
     } = props;
     const { url } = useSessionVideo();
     const isSmall = useWindowSize()?.width < 700;
-    const { onPlay, isResearcher } = useLiveVideo({ socket, videoRef });
+    const { onPlay, isResearcher, updateVideoStatus } = useLiveVideo({ socket, videoRef });
     const [muted, setMuted] = useState(true);
+    const { prompts } = usePrompts();
+    const promptsMapRef = useRef();
+    const hasPromptUpdatedRef = useRef(false);
+
+    // function to check for prompts at the current video time
+    const checkForPrompts = () => {
+        const currentTime = videoRef.current.currentTime;
+        const floorCurrentTime = Math.floor(currentTime);
+
+        if(promptsMapRef.current?.has(floorCurrentTime)) {
+            videoRef.current?.pause();
+            sendMessage({ message: promptsMapRef.current?.get(floorCurrentTime).prompt });
+            updateVideoStatus({paused: true, currentTime})
+            promptsMapRef.current?.delete(floorCurrentTime);
+        }
+    }
+
+    // updates promptMapRef when prompts change
+    useEffect(() => {
+        if(prompts?.length !== 0 && !hasPromptUpdatedRef.current) {
+            promptsMapRef.current = getPromptsMap(prompts);
+            hasPromptUpdatedRef.current = true;
+        }
+    }, [prompts]);
+
+    // set up timeupdate event listener, checking prompts at appropriate times
+    useEffect(() => {
+        const video = videoRef.current
+        if(!video) return;
+
+        const handleTimeUpdate = () => {
+            checkForPrompts();
+        }
+        
+        video.addEventListener("timeupdate", handleTimeUpdate);
+
+        return () => {
+            video.removeEventListener("timeupdate", handleTimeUpdate);
+        }
+    }, [checkForPrompts])
 
     return <>
         <video
@@ -31,7 +73,7 @@ export const LiveSessionVideo = React.forwardRef((props, videoRef) => {
         >
             Your browser does not support HTML5 video.
         </video>
-        {!isResearcher && <img src={muted ? UnmuteIcon : MuteIcon} className={cx(styles.icon)} onClick={() => !isResearcher && setMuted(prev => !prev)} data-testid='LiveSessionVideo-mute'/>}
+        {!isResearcher && <img src={muted ? UnmuteIcon : MuteIcon} alt = "mute" className={cx(styles.icon)} onClick={() => !isResearcher && setMuted(prev => !prev)} data-testid='LiveSessionVideo-mute'/>}
     </>;
 });
 
