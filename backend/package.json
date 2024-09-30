@@ -1,6 +1,6 @@
 {
   "scripts": {
-    "start": "set ENV=myDB&& set SESSIONS_DIR=assets&& node server.js",
+    "start": "set ENV=myDB&& set SESSIONS_DIR=assets&& nodemon server.js",
     "test": "set ENV=test&& set SESSIONS_DIR=testAssets&& jest --watchAll=false --detectOpenHandles --maxWorkers=1"
   },
   "dependencies": {
@@ -12,6 +12,7 @@
     "express-fileupload": "^1.4.0",
     "jsonwebtoken": "^9.0.2",
     "mysql2": "^3.11.0",
+    "nodemon": "^3.1.7",
     "peer": "^0.6.1",
     "peerjs": "^1.4.7",
     "socket.io": "^4.5.2",

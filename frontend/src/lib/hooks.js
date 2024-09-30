@@ -713,6 +713,34 @@ export const useLiveMessages = (socket) => {
     return { messages, sendMessage };
 }
 
+/**
+ * Use click toggles to allow participant clicks
+ * @return allowClicks, participantClicksAllowed, toggleParticipantClicks, isResearcher
+ * methods for toggling participant clicks on live sessions
+ */
+export const useClickToggle = (socket) => {
+    const sessionId = useParams()?.sessionId?.substring(1);
+    const { auth: { type } } = useAuth({ checkCookie: true, navigateIfNoCookie: false });
+    const isResearcher = type === USER_TYPE.RESEARCHER;
+    const [allowClicks, setAllowClicks] = useState(false);
+    const [participantClicksAllowed, setParticipantClicksAllowed] = useState(false)
+
+    useEffect(() => {
+        socket?.on('participantClicksToggled', (isAllowed) => {
+            setParticipantClicksAllowed(isAllowed);
+        });
+    }, []);
+
+    const toggleParticipantClicks = () => {
+        if (isResearcher) {
+            const newAllowClicks = !allowClicks;
+            setAllowClicks(newAllowClicks);
+            socket?.emit('toggleParticipantClicks', { sessionId, allowClicks: newAllowClicks });
+        }
+    }
+    return { allowClicks, participantClicksAllowed, toggleParticipantClicks, isResearcher };
+}
+
 export const useSocketIO = () => {
     return useRef(io(process.env.REACT_APP_SOCKET_SERVER, { transports: ["websocket"], upgrade: false })).current;
 }

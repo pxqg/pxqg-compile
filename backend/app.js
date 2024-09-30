@@ -78,6 +78,11 @@ io.on('connection', (socket) => {
     io.to(sessionId).emit('videoStatus', { paused, currentTime });
   });
 
+  // 'toggleParticipantClicks' event occurs when the researcher toggles participant clicks
+  socket.on('toggleParticipantClicks', ({ sessionId, allowClicks }) => {
+    io.to(sessionId).emit('participantClicksToggled', allowClicks);
+  }) 
+
   // 'clickVideo' event occurs when a participant clicks on the video in a live session
   socket.on('clickVideo', async (pixelInfo) => {
     try {
