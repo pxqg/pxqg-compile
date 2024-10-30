@@ -1,0 +1,44 @@
+name: CI Workflow
+
+on: [push, pull_request] 
+
+jobs:
+  backend-tests:
+    name: Run Backend Tests
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v2
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: '14' 
+
+      - name: Install Dependencies
+        run: cd backend && npm install
+
+      - name: Run Backend Tests
+        run: npm test
+        working-directory: backend
+
+  frontend-tests:
+    name: Run Frontend Tests
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v2
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: '14' 
+
+      - name: Install Dependencies
+        run: cd frontend && npm install
+
+      - name: Run Frontend Tests
+        run: npm test
+        working-directory: frontend
