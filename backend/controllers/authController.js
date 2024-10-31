@@ -32,6 +32,20 @@ exports.getUserName = ({ email }) => {
 }
 
 /**
+ * Get the user's information given the user's email
+ * @param {String} email the user's email
+ * @returns a promise that resolves with the user's information or rejects with an error
+ */
+exports.getUserByEmail = async (email) => {
+    return new Promise((resolve, reject) => {
+      connection.query(selectFromDB({ columns: ['*'], tableName: 'user_info', conditions: { email } }), (err, res) => {
+        if (err) reject(err);
+        resolve(res[0]);
+      });
+    });
+  };
+
+/**
  * Set up a new user
  * @param {String} email the user's email
  * @param {String} name the user's name

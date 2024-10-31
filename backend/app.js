@@ -11,12 +11,38 @@ const { STATUS } = require('./lib/constants');
 const { PeerServer } = require('peer');
 const messageController = require('./controllers/messageController');
 const pixelController = require('./controllers/pixelController');
+const authController = require("./controllers/authController");
+const MagicLoginStrategy = require("passport-magic-login").default;
+const nodemailer = require("nodemailer");
+const passport = require("passport");
+const session = require('express-session');
 
 app.use(cors());
 app.use(bodyParser.urlencoded({ extended: true }));
 app.use(bodyParser.json());
 app.use('/assets', express.static(path.join(__dirname, 'assets')));
 app.use(fileupload());
+app.use(session({
+  secret: process.env.SESSION_SECRET,
+  resave: false,
+  saveUninitialized: false,
+  cookie: {
+    maxAge: 60 * 60 * 1000,
+    secure: true, // HTTPS only
+    httpOnly: true, // No JavaScript access
+    sameSite: 'strict' // CSRF protection
+  }
+}));
+app.use(passport.initialize());
+app.use(passport.session());
+
+passport.serializeUser((user, done) => {
+  done(null, user);
+});
+
+passport.deserializeUser((user, done) => {
+    done(null, user);
+});
 
 const authRoutes = require('./routes/authRoutes');
 app.use('/', authRoutes);
@@ -103,7 +129,59 @@ io.on('connection', (socket) => {
 
 });
 
-process.env.ENV === 'production' && console.log(process.env.PORT);
+const magicLogin = new MagicLoginStrategy({
+  secret: process.env.MAGIC_LINK_SECRET,
+  callbackUrl: "/auth/magiclogin/callback",
+
+  sendMagicLink: async (destination, href) => {
+    const transporter = nodemailer.createTransport({
+      service: "gmail",
+      auth: {
+        user: process.env.SMTP_USER,
+        pass: process.env.SMTP_PASS
+      }
+    })
+
+    try {
+      await transporter.sendMail({
+        from: process.env.SMTP_USER,
+        to: destination,
+        subject: "Magic Login Link",
+        text: `Click this link to verify your email: ${process.env.BACKEND_URL}${href}`
+      })
+    } catch (err) {
+      console.log("error sending magic link: ", err);
+      throw err;
+    }
+  },
+  verify: async(payload, callback) => {
+    try {
+      const user = await authController.getUserByEmail(payload.destination);
+      if (user) {
+        callback(null, user);
+      } else {
+        callback(null, { email: payload.destination, needsRegistration: true });
+      }
+    } catch (err) {
+      callback(err);
+    }
+  },
+  jwtOptions: {
+    expiresIn: "1h"
+  }
+})
+
+passport.use(magicLogin);
+
+app.post("/auth/magiclogin", magicLogin.send);
+
+app.get("/auth/magiclogin/callback", passport.authenticate("magiclogin", { session: false }), (req, res) => {
+    if (req.user.needsRegistration) {
+      return res.redirect(`${process.env.FRONTEND_URL}/signup`);
+    } else {
+      return res.redirect(`${process.env.FRONTEND_URL}/authcallback?email=${encodeURIComponent(req.user.email)}`);
+    }
+});
 
 module.exports = {
   app,
