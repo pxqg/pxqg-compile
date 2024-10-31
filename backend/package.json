@@ -19,7 +19,7 @@
     "passport-magic-login": "^1.2.2",
     "peer": "^0.6.1",
     "peerjs": "^1.4.7",
-    "socket.io": "^4.5.2",
+    "socket.io": "^4.8.1",
     "uuid": "^9.0.0"
   },
   "devDependencies": {
