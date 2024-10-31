@@ -27,7 +27,7 @@ app.use(session({
   resave: false,
   saveUninitialized: false,
   cookie: {
-    maxAge: 60 * 60 * 1000,
+    maxAge: 2 *60 * 60 * 1000, // 2 hours
     secure: true, // HTTPS only
     httpOnly: true, // No JavaScript access
     sameSite: 'strict' // CSRF protection
