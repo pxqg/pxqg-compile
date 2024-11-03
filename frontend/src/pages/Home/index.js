@@ -24,7 +24,6 @@ export const Home = () => {
       clearInterval(progressRef.current);
       progressRef.current = null;
     }
-    setProgress(0);
   };
 
   // this function fires when the user clicks on the 'Enter' button
@@ -37,7 +36,7 @@ export const Home = () => {
 
       // update our progress percentage by 15% every 1/2 second
       progressRef.current = setInterval(() => {
-        setProgress((prev) => Math.min(prev + 15, 90));
+        setProgress((prev) => Math.min(prev + 15, 99));
       }, 500);
 
       try {
@@ -46,11 +45,16 @@ export const Home = () => {
           params: { destination: emailRef.current.value },
         });
 
+        // clear interval immediately when API returns
+        cleanupProgress();
+
         setProgress(100);
         // delay execution of function call to show 100% completion
         await new Promise((resolve) => setTimeout(resolve, 200));
-        // clear interval and reset state/ref hooks
-        cleanupProgress();
+        
+        // reset states
+        setIsLoading(false);
+        setProgress(0);
 
         if (res.success) {
           toast(
@@ -61,9 +65,9 @@ export const Home = () => {
         }
       } catch (err) {
         cleanupProgress();
-        toast("Error sending magic link");
-      } finally {
         setIsLoading(false);
+        setProgress(0);
+        toast("Error sending magic link");
       }
     }
   };
@@ -91,7 +95,7 @@ export const Home = () => {
       </div>
       <div className={cx(styles.info)}>
         <div
-          className={cx(commonStyles.defaultButton, styles.enter, isLoading && "cursor-not-allowed")}
+          className={cx(commonStyles.defaultButton, styles.enter, { [styles.enterLoading]: isLoading })}
           onClick={!isLoading ? onEnter : undefined}
         >
           {isLoading ? `Processing ${progress}%` : ENTER}
