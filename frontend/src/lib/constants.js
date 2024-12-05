@@ -105,6 +105,7 @@ export const TEXT = {
     ICON_TYPE: 'icon type',
     NEED_EMAIL: 'Please provide your email.',
     NEED_NAME: 'Please provide your name.',
+    USER_TYPE_SELECTION: "Select User Type", 
 }
 
 export const WINDOW_TYPE = {

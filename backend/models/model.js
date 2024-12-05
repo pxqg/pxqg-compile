@@ -10,7 +10,9 @@ const connection = mysql.createConnection({
 
 connection.connect(function (err) {
   if (err) console.error("error connecting: " + err.stack);
-  else process.env.ENV === "myDB" && console.log("databse connection success");
+  else process.env.ENV === "myDB" && console.log(`databse connection success: ${process.env.ENV}`);
 });
+
+console.log(`${process.env.ENVIRONMENT}`)
 
 module.exports = connection;

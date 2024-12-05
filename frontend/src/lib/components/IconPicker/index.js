@@ -53,7 +53,8 @@ export const IconPicker = (props) => {
         </div>
         <div className={cx({ [styles.searchResults]: icons?.length })} data-testid='IconPicker-icons-wrapper'>
             {icons.map(icon => <span 
-                    class={cx(`material-icons${iconType === 'filled' ? '' : '-' + iconType}`)} 
+                    key = {icon}
+                    className={cx(`material-icons${iconType === 'filled' ? '' : '-' + iconType}`)} 
                     style={{color: iconColor}} 
                     onClick={async () => {
                         await editAction({ actionId, type: iconType, color: iconColor, icon });

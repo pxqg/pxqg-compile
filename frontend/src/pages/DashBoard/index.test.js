@@ -286,7 +286,7 @@ test(`test edit group
     await act(() => fireEvent.click(utils.getByTestId('group-edit-group1-id')));
     await act(() => fireEvent.change(utils.getByTestId('group-title-group1-id'), { target: { value: 'group1-new-title' }}));
     await expect(mockedFetch).toHaveBeenCalledTimes(0);
-    await new Promise(r => setTimeout(r, 1000));
+    await act(async () => { await new Promise(r => setTimeout(r, 1000)); });
     await expect(mockedFetch).toHaveBeenCalledTimes(2);
     await expect(utils.getByTestId('group-title-group1-id')).toHaveValue('group1-new-title');
 });

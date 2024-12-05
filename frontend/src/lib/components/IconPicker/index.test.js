@@ -49,7 +49,7 @@ test(`test searching for icons
 `, async () => {
     const utils = renderIconPicker();
     await act(() => fireEvent.change(utils.getByTestId('IconPicker-search-input'), { target: { value: 'book' }}));
-    await new Promise(r => setTimeout(r, 1500));
+    await act(async () => { await new Promise(r => setTimeout(r, 1500)); });
     await expect(utils.getByTestId('IconPicker-icons-wrapper').children).not.toHaveLength(0);
 });
 
@@ -81,7 +81,7 @@ test(`test selecting an action
     const getActions = jest.fn();
     const utils = renderIconPicker({ editAction, getActions });
     await act(() => fireEvent.change(utils.getByTestId('IconPicker-search-input'), { target: { value: 'book' }}));
-    await new Promise(r => setTimeout(r, 1500));
+    await act(async () => { await new Promise(r => setTimeout(r, 1500)); });
     const icon = utils.getByTestId('IconPicker-icons-wrapper').children[0].textContent;
     await act(() => fireEvent.keyDown(utils.getByText(ICON_TYPE.FILLED), { keyCode: 40 }));
     await expect(utils.getByText(ICON_TYPE.OUTLINED));

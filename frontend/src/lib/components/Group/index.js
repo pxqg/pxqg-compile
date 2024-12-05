@@ -9,7 +9,7 @@ import PropTypes from 'prop-types';
 const cx = classNames.bind({ ...styles, ...commonStyles });
 
 // One single group in the left sidebar of the /dashboard page
-export const Group = (props) => {
+export const Group = ( props) => {
     const {
         groupId,
         title,

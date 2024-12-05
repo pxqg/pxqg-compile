@@ -45,8 +45,9 @@ export const LiveSessionVideo = React.forwardRef((props, videoRef) => {
 
     // set up timeupdate event listener, checking prompts at appropriate times
     useEffect(() => {
+        if (!videoRef?.current) return
+
         const video = videoRef.current
-        if(!video) return;
 
         const handleTimeUpdate = () => {
             checkForPrompts();

@@ -1,219 +1,148 @@
-import {fireEvent, render} from '@testing-library/react';
-import * as router from 'react-router'
-import jwtDecode from 'jwt-decode';
-import '@testing-library/jest-dom';
-import { Home } from '.';
-import { AuthenticationContext } from '../../lib/contexts';
-import { RESPONSE_STATUS, TEXT, USER_TYPE } from '../../lib/constants';
-import { BrowserRouter } from 'react-router-dom';
-import { ToastContainer } from 'react-toastify';
-import { act } from 'react-dom/test-utils';
+import { fireEvent, render } from "@testing-library/react";
+import "@testing-library/jest-dom";
+import { Home } from ".";
+import { TEXT, ENTER, ENTER_EMAIL } from "../../lib/constants";
+import { ToastContainer } from "react-toastify";
+import { act } from "react-dom/test-utils";
 
-const mockNavigate = jest.fn();
-let googleCallback = null;
-let googleButton = null;
-let mockGoogleInitialize = null;
-let mockGoogleRenderButton = null;
-let codeCallback = null;
-jest.mock('jwt-decode', () => jest.fn());
+const mockPost = jest.fn();
+
+jest.mock("../../lib/hooks", () => ({
+  useFetch: () => ({
+    post: mockPost,
+  }),
+}));
 
 beforeEach(() => {
-    mockGoogleInitialize = jest.fn(({ callback }) => codeCallback = callback);
-    googleCallback = () => codeCallback({ credential: process.env.REACT_APP_GOOGLE_ID });
-    mockGoogleRenderButton = jest.fn((container) => {
-        googleButton = document.createElement('div');
-        googleButton.setAttribute('data-testid', 'home-google-button');
-        googleButton.setAttribute('id', 'home-google-button');
-        googleButton.addEventListener('click', googleCallback);
-        container.appendChild(googleButton);
-    });
-    window.location = { pathname: '/' };
-    jest.spyOn(router, 'useNavigate').mockImplementation(() => mockNavigate);
-    window.google = { accounts: { id: { 
-        initialize: mockGoogleInitialize,
-        renderButton: mockGoogleRenderButton,
-    }}};
-    jwtDecode.mockImplementation(() => ({ email: 'test_email', name: 'test_name' }));
+  mockPost.mockReset();
 });
 
 afterEach(() => {
-    document.cookie = 'accessToken=aaa; Expires=Thu, 01 Jan 1970 00:00:01 GMT;';
-    document.cookie = 'refreshToken=bbb; Expires=Thu, 01 Jan 1970 00:00:01 GMT;';
-    delete window.location;
-    delete window.google;
-    googleButton.removeEventListener('click', googleCallback);
-    jest.clearAllMocks();
-    jest.spyOn(global, 'fetch').mockRestore();
+  jest.clearAllMocks();
 });
 
 const renderPage = () => {
-    return render(<AuthenticationContext.Provider 
-        value={{ 
-            auth: {},
-            setAuth: () => undefined
-        }}
-    >
-        <ToastContainer />
-        <BrowserRouter>
-            <Home />
-        </BrowserRouter>
-    </AuthenticationContext.Provider>
-    );
-}
+  return render(
+    <>
+      <ToastContainer />
+      <Home />
+    </>
+  );
+};
 
 test(`check the correct rendering of all elements
         1) render the Home page
         2) check the existence of the wrapper div
         3) check the existence of the title div
-        4) check the existence of the Tabs component
-        5) check the existence of the sign up button div
-        5) check the existence of the google button
+        4) confirms the title matches the expected application title
+        5) Check the existiance of the home image element
+        6) check the existence of an input field with placeholder text matching ENTER_EMAIL
+        7) confirms the existence of the enter
 `, async () => {
-    const utils = await renderPage();
-    await expect(utils.getByTestId('home-wrapper')).toBeInTheDocument();
-    await expect(utils.getByTestId('home-title')).toBeInTheDocument();
-    await expect(utils.getByTestId('home-title')).toHaveTextContent(TEXT.APP_TITLE);
-    await expect(utils.getByTestId('home-img')).toBeInTheDocument();
-    await expect(utils.getByTestId('home-google')).toBeInTheDocument();
-    await expect(utils.getByTestId('home-google-button')).toBeInTheDocument();
+  const utils = await renderPage();
+  await expect(utils.getByTestId("home-wrapper")).toBeInTheDocument();
+  await expect(utils.getByTestId("home-title")).toBeInTheDocument();
+  await expect(utils.getByTestId("home-title")).toHaveTextContent(
+    TEXT.APP_TITLE
+  );
+  await expect(utils.getByTestId("home-img")).toBeInTheDocument();
+  await expect(utils.getByPlaceholderText(ENTER_EMAIL)).toBeInTheDocument();
+  await expect(utils.getByText(ENTER)).toBeInTheDocument();
 });
 
-test(`test successful google login as a researcher
-        1) render the Home page
-        2) check the existence of the google button
-        3) click on the google button
-        4) check that the callback has been called with the corresponding params
-        5) check that access token and refresh token are stored as cookies
-        6) check that navigate has been called with '/dashboard'
+test(`test the toast error message appears when email is empty and Enter is clicked
+  1) render the Home page
+  2) simulate clicking the Enter buttion without filling in email
+  3) check that the error toast message appears and is visible
 `, async () => {
-    const mockFetch = jest.fn(url => {
-        const urlObj = new URL(url);
-        if(urlObj.pathname === '/getUserTokens') return Promise.resolve({ json: () => ({
-            status: RESPONSE_STATUS.SUCCESS,
-            res: {
-                accessToken: 'aaa',
-                refreshToken: 'bbb'
-            } 
-        })});
-        else if(urlObj.pathname === '/getUserFromToken') return Promise.resolve({ json: () => ({
-            status: RESPONSE_STATUS.SUCCESS,
-            res: {
-                user: {
-                    email: 'test_email',
-                    name: 'test_name',
-                    type: USER_TYPE.RESEARCHER
-                }
-            }
-        })});
-    })
-    jest.spyOn(global, 'fetch').mockImplementation(mockFetch);
-    const utils = await renderPage();
-    await expect(utils.getByTestId('home-google-button')).toBeInTheDocument();
-    await act(() => fireEvent.click(utils.getByTestId('home-google-button')));
-    await expect(mockGoogleInitialize).toHaveBeenCalledWith({
-        client_id: process.env.REACT_APP_GOOGLE_ID,
-        callback: codeCallback
-    });
-    await expect(mockGoogleRenderButton).toHaveBeenCalledWith(
-        document.getElementById('google-button'),
-        { theme: 'filled_blue', size: 'large', text: 'signin_with' }
-    );
-    await expect(mockFetch).toHaveBeenCalledTimes(2);
-    await expect(document.cookie).toContain('accessToken=aaa');
-    await expect(document.cookie).toContain('refreshToken=bbb');
-    await expect(mockNavigate).toHaveBeenCalledWith('/dashboard');
+  const utils = await renderPage();
+
+  await act(async () => {
+    fireEvent.click(utils.getByText(ENTER));
+  });
+
+  expect(
+    await utils.findByText("Please provide your email to enter.")
+  ).toBeVisible();
 });
 
-test(`test successful google login as a participant
-        1) render the Home page
-        2) check the existence of the google button
-        3) click on the google button
-        4) check that the callback has been called with the corresponding params
-        5) check that access token and refresh token are stored as cookies
-        6) check that navigate has been called with '/sessions'
+test(`test sending magic link API request
+  1) make a successful response from the API
+  2) render the Home page and get reference to the email input
+  3) simulate user typing email and clicking Enter button
+  4) verify API was called with correct parameters
+  5) verify success message is shown to user
 `, async () => {
-    const mockFetch = jest.fn(url => {
-        const urlObj = new URL(url);
-        if(urlObj.pathname === '/getUserTokens') return Promise.resolve({ json: () => ({
-            status: RESPONSE_STATUS.SUCCESS,
-            res: {
-                accessToken: 'aaa',
-                refreshToken: 'bbb'
-            } 
-        })});
-        else if(urlObj.pathname === '/getUserFromToken') return Promise.resolve({ json: () => ({
-            status: RESPONSE_STATUS.SUCCESS,
-            res: {
-                user: {
-                    email: 'test_email',
-                    name: 'test_name',
-                    type: USER_TYPE.PARTICIPANT
-                }
-            } 
-        })});
-    })
-    jest.spyOn(global, 'fetch').mockImplementation(mockFetch);
-    const utils = await renderPage();
-    await expect(utils.getByTestId('home-google-button')).toBeInTheDocument();
-    await act(() => fireEvent.click(utils.getByTestId('home-google-button')));
-    await expect(mockGoogleInitialize).toHaveBeenCalledWith({
-        client_id: process.env.REACT_APP_GOOGLE_ID,
-        callback: codeCallback
-    });
-    await expect(mockGoogleRenderButton).toHaveBeenCalledWith(
-        document.getElementById('google-button'),
-        { theme: 'filled_blue', size: 'large', text: 'signin_with' }
-    );
-    await expect(mockFetch).toHaveBeenCalledTimes(2);
-    await expect(document.cookie).toContain('accessToken=aaa');
-    await expect(document.cookie).toContain('refreshToken=bbb');
-    await expect(mockNavigate).toHaveBeenCalledWith('/sessions');
+  mockPost.mockResolvedValue({ success: true });
+
+  const utils = await renderPage();
+  const emailInput = utils.getByPlaceholderText(ENTER_EMAIL);
+
+  await act(async () => {
+    fireEvent.change(emailInput, { target: { value: "test@example.com" } });
+    fireEvent.click(utils.getByText(ENTER));
+  });
+
+  expect(mockPost).toHaveBeenCalledWith({
+    route: "/auth/magiclogin",
+    params: { destination: "test@example.com" },
+  });
+
+  await act(() => new Promise((resolve) => setTimeout(resolve, 2000)));
+  expect(document.body).toHaveTextContent(
+    "Magic link sent! Please check your email and click the link to proceed"
+  );
 });
 
-test(`test unregistered users redirection to /signup
-        1) render the Home page
-        2) check the existence of the google button
-        3) click on the google button
-        4) check that the callback has been called with the corresponding params
-        5) check that navigate has been called with '/signup'
+test(`test the toast error message appears when maglic link fails to send
+  1) render the Home page and get reference to the email input
+  2) simulate user typing email and clicking Enter button
+  3) verify error message is shown to user 
 `, async () => {
-    const mockFetch = jest.fn(() => Promise.resolve({ json: () => ({ status: RESPONSE_STATUS.NO_USER_EMAIL })}));
-    jest.spyOn(global, 'fetch').mockImplementation(mockFetch);
-    const utils = await renderPage();
-    await expect(utils.getByTestId('home-google-button')).toBeInTheDocument();
-    await act(() => fireEvent.click(utils.getByTestId('home-google-button')));
-    await expect(mockGoogleInitialize).toHaveBeenCalledWith({
-        client_id: process.env.REACT_APP_GOOGLE_ID,
-        callback: codeCallback
-    });
-    await expect(mockGoogleRenderButton).toHaveBeenCalledWith(
-        document.getElementById('google-button'),
-        { theme: 'filled_blue', size: 'large', text: 'signin_with' }
-    );
-    await expect(mockFetch).toHaveBeenCalledTimes(1);
-    await expect(mockNavigate).toHaveBeenCalledWith('/signup');
+  const utils = await renderPage();
+  const emailInput = utils.getByPlaceholderText(ENTER_EMAIL);
+
+  await act(async () => {
+    fireEvent.change(emailInput, { target: { value: "test@example.com" } });
+    fireEvent.click(utils.getByText(ENTER));
+  });
+
+  await act(() => new Promise((resolve) => setTimeout(resolve, 2000)));
+  expect(utils.queryByText(/Processing/)).not.toBeInTheDocument();
+  expect(document.body).toHaveTextContent("Error sending magic link");
 });
 
-test(`test handling erroneous google response
-        1) render the Home page
-        2) check the existence of the google button
-        3) click on the google button
-        4) check that the callback has been called with the corresponding params
-        5) check that the toast notifier pops up
+test(`test the enter button and inputs are disabeled; test progress percentages
+      updates during API call
+  1) mock slow API response
+  2) render the Home page and get reference to the email input
+  3) simulate user typing email and clicking Enter button
+  4) verify inputs to be disabeled
+  3) verify progress updates occur
 `, async () => {
-    const mockFetch = jest.fn(() => Promise.resolve({ json: () => ({ status: RESPONSE_STATUS.ERROR })}));
-    jest.spyOn(global, 'fetch').mockImplementation(mockFetch);
-    const utils = await renderPage();
-    await expect(utils.getByTestId('home-google-button')).toBeInTheDocument();
-    await act(() => fireEvent.click(utils.getByTestId('home-google-button')));
-    await expect(mockGoogleInitialize).toHaveBeenCalledWith({
-        client_id: process.env.REACT_APP_GOOGLE_ID,
-        callback: codeCallback
-    });
-    await expect(mockGoogleRenderButton).toHaveBeenCalledWith(
-        document.getElementById('google-button'),
-        { theme: 'filled_blue', size: 'large', text: 'signin_with' }
-    );
-    await expect(mockFetch).toHaveBeenCalledTimes(1);
-    await expect(await utils.findByText('Error logging into your Google account')).toBeVisible();
+  mockPost.mockImplementation(
+    () =>
+      new Promise((resolve) =>
+        setTimeout(() => resolve({ success: true }), 2000)
+      )
+  );
+
+  const utils = await renderPage();
+  const emailInput = utils.getByPlaceholderText(ENTER_EMAIL);
+  const enterButton = utils.getByText(ENTER);
+
+  await act(async () => {
+    fireEvent.change(emailInput, { target: { value: "test@example.com" } });
+    fireEvent.click(utils.getByText(ENTER));
+  });
+
+  expect(utils.getByText(/Processing/)).toBeInTheDocument();
+  expect(emailInput).toBeDisabled();
+  expect(enterButton).toHaveClass("enterLoading");
+
+  await act(() => new Promise((resolve) => setTimeout(resolve, 500)));
+  expect(utils.getByText(/Processing 15%/)).toBeInTheDocument();
+
+  await act(() => new Promise((resolve) => setTimeout(resolve, 500)));
+  expect(utils.getByText(/Processing 30%/)).toBeInTheDocument();
 });

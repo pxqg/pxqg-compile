@@ -2,6 +2,7 @@ import { fireEvent, render } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import { MessageRecord } from '.';
 import { getTimeToYYYYMMDDHHMM } from '../../util';
+import { act } from 'react-dom/test-utils';
 
 const time = new Date().getTime();
 const editMessage = jest.fn();
@@ -54,7 +55,7 @@ test(`test editting
     await fireEvent.click(utils.getByTestId('MessageRecord-edit'));
     await fireEvent.change(utils.getByText('message'), { target: { value: 'new message' } });
     await expect(editMessage).toHaveBeenCalledTimes(0);
-    await new Promise(r => setTimeout(r, 1500));
+    await act(async () => { await new Promise(r => setTimeout(r, 1000)); });
     await expect(editMessage).toHaveBeenCalledTimes(1);
     await expect(editMessage).toHaveBeenCalledWith({ messageId: 'message_id', message: 'new message' });
 });

@@ -2,7 +2,11 @@ const express = require('express');
 const path = require('path');
 const cors = require('cors');
 const bodyParser = require('body-parser');
-require('dotenv').config();
+require('dotenv').config({
+  path: process.env.ENV === 'test' 
+    ? 'test.env'
+    : '.env'
+});
 const fileupload = require("express-fileupload");
 const app = express();
 const { Server } = require('socket.io');

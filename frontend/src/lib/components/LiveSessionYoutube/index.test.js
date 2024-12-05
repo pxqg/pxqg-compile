@@ -6,6 +6,7 @@ import { RESPONSE_STATUS, SESSION_TYPE, USER_TYPE } from '../../constants';
 import { BrowserRouter } from 'react-router-dom';
 import * as router from 'react-router'
 import { mockFetch } from '../../util';
+import { act } from 'react-dom/test-utils';
 
 const mockedSocket = {
     on: jest.fn(),
@@ -76,9 +77,16 @@ test(`test the correct rendering of all elements
                     source: 'https://www.youtube.com/watch?v=T3dB8vd42DE'
                 }
             }
+        },
+        '/getPrompts': {
+            status: RESPONSE_STATUS.SUCCESS,
+            res: {
+                prompts: []
+            }
         }
     });
-    const utils = await renderLiveSessionYoutube(USER_TYPE.RESEARCHER);
+    let utils;
+    await act(async () => utils = await renderLiveSessionYoutube(USER_TYPE.RESEARCHER));
     await expect(utils.container.querySelector('.youtube')).toBeVisible();
-    await expect(mockedFetch).toHaveBeenCalledTimes(3);
+    await expect(mockedFetch).toHaveBeenCalledTimes(4);
 });

@@ -96,7 +96,7 @@ test(`test the onEdit prop
     await act(() => fireEvent.change(utils.getByTestId('group-title-group1'), { target: { value: 'new title' }}));
     await expect(utils.getByTestId('group-title-group1')).toHaveValue('new title');
     await expect(onEdit).toHaveBeenCalledTimes(0);
-    await new Promise(r => setTimeout(r, 1000));
+    await act(async () => { await new Promise(r => setTimeout(r, 1000)); });
     await expect(onEdit).toHaveBeenCalledTimes(1);
 });
 
@@ -116,7 +116,7 @@ test(`test that click on the title doesn't invoke onClick when editting
     await fireEvent.click(utils.getByTestId('group-title-group1'));
     await expect(onClick).toHaveBeenCalledTimes(0);
     await act(() => fireEvent.change(utils.getByTestId('group-title-group1'), { target: { value: 'new title' }}));
-    await new Promise(r => setTimeout(r, 1500));
+    await act(async () => { await new Promise(r => setTimeout(r, 1500)); });
     await fireEvent.click(utils.getByTestId('group-title-group1'));
     await expect(onClick).toHaveBeenCalledTimes(1);
 });

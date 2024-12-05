@@ -98,6 +98,6 @@ test(`test uploading a file
     await act(() => utils = renderEditSessionActionRow());
     await expect(mockedFetch).toHaveBeenCalledTimes(1);
     await fireEvent.change(utils.getByTestId('EditSessionFileRow-file'), { target: { file: [new File(["xxx"], "test.mp4", { type: "video/mp4" })] } });
-    await new Promise(r => setTimeout(r, 500));
+    await act(async () => { await new Promise(r => setTimeout(r, 1000)); });
     await expect(mockedFetch).toHaveBeenCalledTimes(3);
 });
