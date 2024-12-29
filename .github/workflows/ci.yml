@@ -7,6 +7,14 @@ jobs:
     name: Run Backend Tests
     runs-on: ubuntu-latest
 
+    env:
+      SQL_HOST: localhost
+      SQL_USER: root
+      SQL_PASSWORD: algorithM2Burger!
+      SQL_DATABASE: test
+      ENV: test
+      SQL_PORT: 3306
+
     services:
       mysql:
         image: mysql:8.0
@@ -29,15 +37,20 @@ jobs:
       - name: Install Dependencies
         run: cd backend && npm install
 
+      - name: Debug Environment Variables
+        run: |
+          echo "SQL_HOST: $SQL_HOST"
+          echo "SQL_USER: $SQL_USER"
+          echo "SQL_PASSWORD: $SQL_PASSWORD"
+          echo "SQL_DATABASE: $SQL_DATABASE"
+          echo "ENV: $ENV"
+          echo "SQL_PORT: $SQL_PORT"
+        working-directory: backend
+
       - name: Run Backend Tests
         run: npm test
         working-directory: backend
         env:
-          SQL_HOST: localhost
-          SQL_USER: root
-          SQL_PASSWORD: algorithM2Burger!
-          SQL_DATABASE: test
-          SQL_PORT: 3306
           PORT: 8080
           SOCKET_PORT: 9000
           ACCESS_TOKEN_REFERSH: f2476f1e82614e01e1749cd610e40b254efdd5350c12ce905cad01fb071fcfa6aa90c00395552e39b0fa69e54d7ebbda3b1da25958333ccd9cbe60ad394b0104
