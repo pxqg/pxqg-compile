@@ -12,6 +12,7 @@ beforeEach(() => {
     document.cookie = 'refreshToken=xxx';
     document.cookie = 'accessToken=yyy';
     jest.spyOn(router, 'useNavigate').mockImplementation(() => mockNavigate);
+    jest.spyOn(console, "error").mockImplementation(() => {});
 });
 
 const renderTopBar = () => {
@@ -28,6 +29,7 @@ afterEach(async () => {
     document.cookie = 'refreshToken=;expires=Thu, 01 Jan 1970 00:00:00 GMT';
     document.cookie = 'accessToken=;expires=Thu, 01 Jan 1970 00:00:00 GMT';
     await jest.clearAllMocks();
+    console.error.mockRestore();
 });
 
 test(`check the correct rendering of all elements
