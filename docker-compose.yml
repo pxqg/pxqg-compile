@@ -1,0 +1,37 @@
+services:
+  frontend-test:
+    build:
+      context: ./frontend
+      target: test
+    command: npm test -- --bail
+    depends_on:
+      backend-test:
+        condition: service_completed_successfully
+
+  backend-test:
+    build:
+      context: ./backend
+      target: test
+    command: npm test -- --bail
+    depends_on:
+      db-test:
+        condition: service_healthy
+    environment:
+      SQL_HOST: db-test
+      SQL_USER: ${SQL_USER}
+      SQL_PASSWORD: ${SQL_PASSWORD}
+      SQL_PORT: 3306
+      ENV: test
+
+  db-test:
+    image: mysql:8.0
+    environment:
+      MYSQL_DATABASE: ${SQL_DATABASE}
+      MYSQL_ROOT_PASSWORD: ${SQL_PASSWORD}
+    ports:
+      - "3307:3306"
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
