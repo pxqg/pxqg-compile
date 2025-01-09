@@ -13,6 +13,4 @@ connection.connect(function (err) {
   else process.env.ENV === "myDB" && console.log(`databse connection success: ${process.env.ENV}`);
 });
 
-console.log(`${process.env.ENVIRONMENT}`)
-
 module.exports = connection;

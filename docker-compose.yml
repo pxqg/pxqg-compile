@@ -12,7 +12,9 @@ services:
     build:
       context: ./backend
       target: test
-    command: npm test -- --bail
+    command: sh -c "npm test -- --bail &&
+             echo 'Backend tests completed, waiting for frontend...' &&
+             tail -f /dev/null"
     depends_on:
       db-test:
         condition: service_healthy

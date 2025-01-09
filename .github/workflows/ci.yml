@@ -17,4 +17,4 @@ jobs:
         run: docker compose build
 
       - name: Run tests
-        run: docker compose --env-file ./backend/test.env up --exit-code-from frontend-test
+        run: docker compose --env-file ./backend/test.env up --abort-on-container-exit --exit-code-from frontend-test
