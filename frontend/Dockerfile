@@ -1,10 +1,7 @@
-# Base stage with common setup
-FROM node:18 AS base
+FROM node:18
 WORKDIR /app
 COPY package*.json ./
-RUN npm install
-
-# Test stage
-FROM base AS test
-COPY . .
-CMD ["npm", "test"]
+RUN npm ci
+COPY . . 
+EXPOSE 3000
+CMD ["npm", "start"]

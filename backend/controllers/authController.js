@@ -39,11 +39,11 @@ exports.getUserName = ({ email }) => {
 exports.getUserByEmail = async (email) => {
     return new Promise((resolve, reject) => {
       connection.query(selectFromDB({ columns: ['*'], tableName: 'user_info', conditions: { email } }), (err, res) => {
-        if (err) reject(err);
+        if (err) return reject(err);
         if (!res || res.length === 0) {
-            resolve(null);
+            return resolve(null);
         }
-        resolve(res[0]);
+        return resolve(res[0]);
       });
     });
   };
