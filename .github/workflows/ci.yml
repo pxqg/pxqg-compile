@@ -1,4 +1,4 @@
-name: CI Workflow
+name: CI/CD
 
 on:
   push:
@@ -10,11 +10,23 @@ on:
       - main
       - test-branch
 
+env:
+  AWS_REGION: us-east-2
+  ECR_REPOSITORY_FRONTEND: pxqg-frontend
+  ECR_REPOSITORY_BACKEND: pxqg-backend
+  ECS_CLUSTER: pxqg-cluster
+  ECS_SERVICE_FRONTEND: pxqg-frontend-service
+  ECS_SERVICE_BACKEND: pxqg-backend-service
+  ECS_TASK_DEFINITION_FRONTEND: pxqg-frontend-task
+  ECS_TASK_DEFINITION_BACKEND: pxqg-backend-task
+  CONTAINER_NAME_FRONTEND: frontend
+  CONTAINER_NAME_BACKEND: backend
+
 jobs:
   docker-tests:
     name: Run Docker Tests
     runs-on: ubuntu-latest
-    env: 
+    env:
       COMPOSE_FILE: docker-compose.yml
 
     steps:
@@ -34,3 +46,69 @@ jobs:
       - name: Cleanup
         if: always()
         run: docker compose --env-file ./backend/test.env down -v
+
+  deploy:
+    needs: docker-tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        run: actions/checkout@v1
+
+      - name: Configure AWS Credentials
+        uses: aws-actions/configure-aws-credentials@0e613a0980cbf65ed5b322eb7a1e075d28913a83
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Login to Amazon ECR
+        id: login-ecr
+        uses: aws-actions/amazon-ecr-login@62f4f872db3836360b72999f4b87f1ff13310f3a
+
+      - name: Build and Push Frontend Image
+        id: build-frontend-image
+        env:
+          ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
+          IMAGE_TAG: ${{ github.sha }}
+        working-directory: ./frontend
+        run: |
+          docker build -t $ECR_REGISTRY/$ECR_REPOSITORY_FRONTEND:$IMAGE_TAG .
+          docker push $ECR_REGISTRY/$ECR_REPOSITORY_FRONTEND:$IMAGE_TAG
+          echo "image=$ECR_REGISTRY/$ECR_REPOSITORY_FRONTEND:$IMAGE_TAG" >> $GITHUB_OUTPUT
+
+      - name: Build and Push Backend Image
+        id: build-backend-image
+        env:
+          ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
+          IMAGE_TAG: ${{ github.sha }}
+        working-directory: ./backend
+        run: |
+          docker build -t $ECR_REGISTRY/$ECR_REPOSITORY_BACKEND:$IMAGE_TAG .
+          docker push $ECR_REGISTRY/$ECR_REPOSITORY_BACKEND:$IMAGE_TAG
+          echo "image=$ECR_REGISTRY/$ECR_REPOSITORY_BACKEND:$IMAGE_TAG" >> $GITHUB_OUTPUT
+
+      - name: Download Frontend Task Definition
+        run: |
+          aws ecs describe-task-definition --task-definition ${{ env.ECS_TASK_DEFINITION_FRONTEND }} \
+          --query taskDefinition > frontend-task-definition.json
+
+      - name: Fill Frontend Task Definition
+        id: frontend-task-def
+        uses: aws-actions/amazon-ecs-render-task-definition@c804dfbdd57f713b6c079302a4c01db7017a36fc
+        with:
+          task-definition: task-definition.json
+          container-name: ${{ env.CONTAINER_NAME_FRONTEND }}
+          image: ${{ steps.build-frontend-image.outputs.image }}
+
+      - name: Download Backend Task Definition
+        run: |
+          aws ecs describe-task-definition --task-definition ${{ env.ECS_TASK_DEFINITION_BACKEND }} \
+          --query taskDefinition > backend-task-definition.json
+
+      - name: Fill Backend Task Definition
+        id: backend-task-def
+        uses: aws-actions/amazon-ecs-render-task-definition@c804dfbdd57f713b6c079302a4c01db7017a36fc
+        with:
+          task-definition: task-definition.json
+          container-name: ${{ env.CONTAINER_NAME_BACKEND }}
+          image: ${{ steps.build-backend-image.outputs.image }}

@@ -11,4 +11,6 @@ RUN npm install
 
 COPY . .
 
+EXPOSE 8080 9000
+
 CMD ["npm", "start"]
