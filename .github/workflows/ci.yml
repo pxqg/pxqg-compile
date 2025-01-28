@@ -48,6 +48,7 @@ jobs:
         run: docker compose --env-file ./backend/test.env down -v
 
   deploy:
+    name: Deploy to ECS
     needs: docker-tests
     runs-on: ubuntu-latest
     steps:
@@ -96,7 +97,7 @@ jobs:
         id: frontend-task-def
         uses: aws-actions/amazon-ecs-render-task-definition@c804dfbdd57f713b6c079302a4c01db7017a36fc
         with:
-          task-definition: task-definition.json
+          task-definition: frontend-task-definition.json
           container-name: ${{ env.CONTAINER_NAME_FRONTEND }}
           image: ${{ steps.build-frontend-image.outputs.image }}
 
@@ -109,7 +110,7 @@ jobs:
         id: backend-task-def
         uses: aws-actions/amazon-ecs-render-task-definition@c804dfbdd57f713b6c079302a4c01db7017a36fc
         with:
-          task-definition: task-definition.json
+          task-definition: backend-task-definition.json
           container-name: ${{ env.CONTAINER_NAME_BACKEND }}
           image: ${{ steps.build-backend-image.outputs.image }}
 
