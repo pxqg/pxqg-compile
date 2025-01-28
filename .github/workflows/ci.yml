@@ -115,7 +115,7 @@ jobs:
           image: ${{ steps.build-backend-image.outputs.image }}
 
       - name: Deploy Frontend to ECS
-        uses: aws-actions/amazon-ecs-deploy-task-definition@df9643053eda01f169e64a0e60233aacca83799a
+        uses: aws-actions/amazon-ecs-deploy-task-definition@v2
         with:
           task-definition: ${{ steps.frontend-task-def.outputs.task-definition }}
           service: ${{ env.ECS_SERVICE_FRONTEND }}
@@ -123,7 +123,7 @@ jobs:
           wait-for-service-stability: true
 
       - name: Deploy Backend to ECS
-        uses: aws-actions/amazon-ecs-deploy-task-definition@df9643053eda01f169e64a0e60233aacca83799a
+        uses: aws-actions/amazon-ecs-deploy-task-definition@v2
         with:
           task-definition: ${{ steps.backend-task-def.outputs.task-definition }}
           service: ${{ env.ECS_SERVICE_BACKEND }}
