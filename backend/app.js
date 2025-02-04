@@ -19,7 +19,9 @@ const nodemailer = require("nodemailer");
 const passport = require("passport");
 const session = require("express-session");
 
-app.use(cors());
+app.use(cors({
+  origin: ["http://www.pxqg.net", "http://api.pxqg.net"],
+}));
 app.use(bodyParser.urlencoded({ extended: true }));
 app.use(bodyParser.json());
 app.use("/assets", express.static(path.join(__dirname, "assets")));
