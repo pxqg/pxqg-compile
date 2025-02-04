@@ -70,7 +70,7 @@
 4. Select "Network Load Balancer"
 5. In Basic Configuration, name the NLB "pxqg-nlb"
 6. In Network mapping, select the us-east-2a availability zone
-7. In Listerners and routing, create 4 listeners:
+7. In Listeners and routing, create 4 listeners:
   1. Protocol - TCP; Port - 80; Default action - pxqg-frontend-tg
   2. Protocol - TCP; Port - 8080; Default action - pxqg-backend-tg
   3. Protocol - TCP; Port - 9001; Default action - pxqg-peerjs
@@ -132,32 +132,32 @@
 1. Navigate to "Task definitions"
 2. Click "Create new task definition"
 3. Create two task definitions:
-  1. Frontend task
-       - Task definition family - "pxqg-frontend-task"
-       - Container - Name - "frontend"; Image URI - "pxqg_frontend_URI" (from ECR)
-       - Click "Create"
-  2. Backend Task
-      - Task definition family - "pxqg-backend-task"
-      - Container - Name - "backend"; Image URI - "pxqg_backend_URI" (from ECR);
-      - Port mappings:
+    1. Frontend task
+        - Task definition family - "pxqg-frontend-task"
+        - Container - Name - "frontend"; Image URI - "pxqg_frontend_URI" (from ECR)
+        - Click "Create"
+    2. Backend Task
+        - Task definition family - "pxqg-backend-task"
+        - Container - Name - "backend"; Image URI - "pxqg_backend_URI" (from ECR);
+        - Port mappings:
         1. Container port - 8080; Protocol - TCP; App protocol - HTTP
         2. Container port - 9000; Protocol - TCP; App protocol - HTTP
         3. Container port - 9001; Protocol - TCP; App protocol - HTTP
-      - Environment variables :
+        - Environment variables :
         1. Key - "ENV"; Value - "myDB"
         2. Key - "SESSIONS_DIR"; Value - "assets"
         3. Key - "SQL_HOST"; Value - "your_pxqg_db_endpoint"
         4. Key - "SQL_PASSWORD"; Value - "your_RDS_password"
         5. Key - "SQL_PORT"; Value - "3306"
         6. Key - "SQL_USER"; Value - "root"
-      - Click "Create"
+    - Click "Create"
 
 ### Create ECS Services
 1. Navigate to "ECS"
 2. Click on "pxqg-cluster"
 3. In the Services tab, click "Create"
 4. Create two services:
-   1. Frontend Service
+    1. Frontend Service
         - In Compute configuration, set Base to 1
         - In Deployment configuration, Family - "pxqg-frontend-task"; Service name - "pxqg-frontend-service"
         - In Networking, select the public us-east-2a subnet
