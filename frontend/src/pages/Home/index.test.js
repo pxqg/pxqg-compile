@@ -86,6 +86,7 @@ test(`test sending magic link API request
   expect(mockPost).toHaveBeenCalledWith({
     route: "/auth/magiclogin",
     params: { destination: "test@example.com" },
+    credentials: "include"
   });
 
   await act(() => new Promise((resolve) => setTimeout(resolve, 2000)));
