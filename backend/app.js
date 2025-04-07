@@ -20,7 +20,10 @@ const passport = require("passport");
 const session = require("express-session");
 
 app.use(cors({
-  origin: ["http://www.pxqg.net", "http://api.pxqg.net"],
+  origin: ["http://www.pxqg.net", "http://pxqg.net", "http://api.pxqg.net"],
+  methods: ["GET", "POST", "OPTIONS"],
+  allowedHeaders: ["Content-Type", "Authorization"],
+  credentials: true
 }));
 app.use(bodyParser.urlencoded({ extended: true }));
 app.use(bodyParser.json());

@@ -43,6 +43,7 @@ export const Home = () => {
         const res = await post({
           route: "/auth/magiclogin",
           params: { destination: emailRef.current.value },
+          credentials: "include"
         });
 
         // clear interval immediately when API returns
