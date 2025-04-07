@@ -742,7 +742,7 @@ export const useClickToggle = (socket) => {
 }
 
 export const useSocketIO = () => {
-    return useRef(io(process.env.REACT_APP_SOCKET_SERVER, { transports: ["websocket"], upgrade: false })).current;
+    return useRef(io(process.env.REACT_APP_SOCKET_SERVER, { transports: ["websocket"], upgrade: false, path: "/socket.io/" })).current;
 }
 
 /**

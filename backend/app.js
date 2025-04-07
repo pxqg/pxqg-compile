@@ -33,7 +33,7 @@ app.use(
     saveUninitialized: false,
     cookie: {
       maxAge: 2 * 60 * 60 * 1000, // 2 hours
-      secure: true, // HTTPS only
+      secure: false, // HTTPS only
       httpOnly: true, // No JavaScript access
       sameSite: "strict", // CSRF protection
     },
@@ -75,7 +75,15 @@ process.env.ENV !== "test" &&
 const server = http.createServer(app);
 
 // the socket.io server
-const io = new Server(server); //in case server and client run on different urls
+//in case server and client run on different urls
+const io = new Server(server, {
+  cors: {
+    origin: ["http://www.pxqg.net", "http://pxqg.net", "http://api.pxqg.net"],
+    methods: ["GET", "POST"],
+    credentials: true
+  },
+  path: '/socket.io/'
+});
 
 io.on("connection", (socket) => {
   socket.on("connect", () => {
