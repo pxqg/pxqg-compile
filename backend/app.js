@@ -22,7 +22,10 @@ const passport = require("passport");
 const session = require('express-session');
 
 app.use(cors({
-  origin: ["http://www.pxqg.net", "http://api.pxqg.net"],
+  origin: ["http://www.pxqg.net", "http://pxqg.net", "http://api.pxqg.net"],
+  methods: ["GET", "POST", "OPTIONS"],
+  allowedHeaders: ["Content-Type", "Authorization"],
+  credentials: true
 }));
 app.use(bodyParser.urlencoded({ extended: true }));
 app.use(bodyParser.json());
@@ -33,8 +36,8 @@ app.use(session({
   resave: false,
   saveUninitialized: false,
   cookie: {
-    maxAge: 2 *60 * 60 * 1000, // 2 hours
-    secure: true, // HTTPS only
+    maxAge: 2 * 60 * 60 * 1000, // 2 hours
+    secure: false, // HTTPS only
     httpOnly: true, // No JavaScript access
     sameSite: 'strict' // CSRF protection
   }
@@ -74,7 +77,15 @@ process.env.ENV !== 'test' && PeerServer({ /*host: '3.86.188.121',*/ port: 9001,
 const server = http.createServer(app);
 
 // the socket.io server
-const io = new Server(server); //in case server and client run on different urls
+//in case server and client run on different urls
+const io = new Server(server, {
+  cors: {
+    origin: ["http://www.pxqg.net", "http://pxqg.net", "http://api.pxqg.net"],
+    methods: ["GET", "POST"],
+    credentials: true
+  },
+  path: '/socket.io/'
+});
 
 io.on('connection', (socket) => {
   socket.on('connect', () => {
