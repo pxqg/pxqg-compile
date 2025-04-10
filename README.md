@@ -171,6 +171,61 @@
         - Click "Create"
     - Note: It is okay if these fail. This just means we haven't pushed our container images to ECS yet
 
+### Register Target Groups
+1. Navigate to "EC2"
+2. Click "Target Groups" on the left dashboard
+3. Copy the ARNs for "pxqg-backend-tg", "pxqg-peerjs", and "pxqg-socket" and save them in a local file
+4. Navigate to "CloudShell"
+5. Steps 6 and 7 are to verify that the CloudShell commands work correctly and to confirm your configurations
+6. Run the command: 
+    ```bash
+    aws ecs list-services --cluster pxqg-cluster --region us-east-2
+    ```
+    You should see the "pxqg-backend-service" and "pxqg-frontend-service":
+    ```json
+    {
+        "serviceArns": [
+            "arn:aws:ecs:us-east-2:730335673646:service/pxqg-cluster/pxqg-backend-service",
+            "arn:aws:ecs:us-east-2:730335673646:service/pxqg-cluster/pxqg-frontend-service"
+        ]
+    }
+    ```
+7. Run the following command to inspect the backend service configuration:
+    ```bash
+    aws ecs describe-services --cluster pxqg-cluster --services pxqg-backend-service --region us-east-2
+    ```
+8. Run the command below, replacing each your_..._ARN with the corresponding ARN you saved earlier
+    ```bash
+    aws ecs update-service \
+    --cluster pxqg-cluster \
+    --service pxqg-backend-service \
+    --load-balancers \
+    "targetGroupArn=your_pxqg-backend-tg_ARN,containerName=backend,containerPort=8080" \
+    "targetGroupArn=your_pxqg-peerjs_ARN,containerName=backend,containerPort=9001" \
+    "targetGroupArn=your_pxqg-socket_ARN,containerName=backend,containerPort=9000" \
+    --region us-east-2
+    ```
+9. Upon success, you should see a loadBalancers section in the output similar to:
+    ```json
+    "loadBalancers": [
+        {
+            "targetGroupArn": "arn:aws:elasticloadbalancing:us-east-2:730335673646:targetgroup/pxqg-backend-tg/9ee51195a5cc616c",
+            "containerName": "backend",
+            "containerPort": 8080
+        },
+        {
+            "targetGroupArn": "arn:aws:elasticloadbalancing:us-east-2:730335673646:targetgroup/pxqg-peerjs/02c59875562388f3",
+            "containerName": "backend",
+            "containerPort": 9001
+        },
+        {
+            "targetGroupArn": "arn:aws:elasticloadbalancing:us-east-2:730335673646:targetgroup/pxqg-socket/b714cff985666aa0",
+            "containerName": "backend",
+            "containerPort": 9000
+        }
+    ],
+    ```
+
 ### Set GitHub Actions secrets
 1. Ask PI for steps in creating Access keys (very confidential)
 2. Navigate to the "pxqg-compile" repository in GitHub
