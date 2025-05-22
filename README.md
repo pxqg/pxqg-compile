@@ -45,6 +45,14 @@
 
 ## ECS Deployment
 
+### HTTPS Setup 
+1. Navigate to "Certificate Manager"
+2. Click on "Request"
+3. Click "Next" ensuring "Request a public certificate" is selected
+4. Enter "*.pxqg.net" for the domain name
+5. Click "Add another name to this certificate" and enter "pxqg.net"
+6. Click "Request"
+
 ### Create ECR repositories
 1. Navigate to "ECR"
 2. Click "Create Repository"
@@ -70,11 +78,12 @@
 4. Select "Network Load Balancer"
 5. In Basic Configuration, name the NLB "pxqg-nlb"
 6. In Network mapping, select the us-east-2a availability zone
-7. In Listeners and routing, create 4 listeners:
+7. In Listeners and routing, create 5 listeners:
   1. Protocol - TCP; Port - 80; Default action - pxqg-frontend-tg
   2. Protocol - TCP; Port - 8080; Default action - pxqg-backend-tg
   3. Protocol - TCP; Port - 9001; Default action - pxqg-peerjs
   4. Protocol - TCP; Port - 9000; Default action - pxqg-socket
+  5. Protocol - TLS; Port - 443; Default action - pxqg-frontend-tg; Certificate source - From ACM -> select *.pxqg.net
 
 ### Create a Subnet group
 1. Navigate to "RDS"
@@ -108,6 +117,7 @@
   3. Type - "Custom TCP"; Port range - 8080; Source - Anywhere-IPv4
   4. Type - "Custom TCP"; Port range - 9000; Source - Anywhere-IPv4
   5. Type - "Custom TCP"; Port range - 9001; Source - Anywhere-IPv4
+  6. Type - "HTTPS"; Port range - 443; Source: Anywhere-IPv4
 
 ### Setup RDS database
 1. Login to MySQL database using the command line:
@@ -240,9 +250,11 @@
 1. Navigate to "Route 53"
 2. Click "Hosted zones"
 3. Click "pxqg.net"
-4. Create two records:
+4. Create three records:
     1. Record name - "www"; Check Alias -> endpoint - "Alias to Network Load Balancer" -> Choose Region - US East (Ohio) -> Choose "pxqg-nlb"
     2. Record name - "api"; Check Alias -> endpoint - "Alias to Network Load Balancer" -> Choose Region - US East (Ohio) -> Choose "pxqg-nlb"
+    3. Record name - ""; Check Alias -> endpoint - "Alias to Network Load Balancer" -> Choose Region - US East (Ohio) -> Choose 
+    "pxqg-nlb"
 
 ### Edit Environment Variables in the Application
 1. Navigate to "./frontend/.env"
@@ -262,4 +274,3 @@
      origin: ["http://www.pxqg.net", "http://api.pxqg.net"],
    }));
    ```
-   
