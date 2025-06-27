@@ -9,7 +9,7 @@ const { v1: uuidv1 } = require('uuid');
  */
 exports.getPrompts = ({ sessionId }) => {
     return new Promise((resolve, reject) => {
-        connection.query(selectFromDB({ tableName: 'prompts', conditions: { session_id: sessionId }, columns: ['prompt_id', 'prompt', 'time'] }) + ` ORDER BY time ASC`, (err, res) => {
+        connection.query(selectFromDB({ tableName: 'prompts', conditions: { session_id: sessionId }, columns: ['prompt_id', 'prompt', 'time', 'duration'] }) + ` ORDER BY time ASC`, (err, res) => {
             if(err) reject(err);
             resolve(res);
         });
@@ -23,7 +23,7 @@ exports.getPrompts = ({ sessionId }) => {
  */
 exports.addPrompt = ({ sessionId }) => {
     return new Promise((resolve, reject) => {
-        connection.query(insertIntoDB({ tableName: 'prompts', values: { session_id: sessionId, prompt_id: uuidv1(), prompt: 'default prompt', time: '00:00:00' } }), err => {
+        connection.query(insertIntoDB({ tableName: 'prompts', values: { session_id: sessionId, prompt_id: uuidv1(), prompt: 'default prompt', time: '00:00:00', duration: '0' } }), err => {
             if(err) reject(err);
             resolve();
         });
@@ -49,6 +49,7 @@ exports.deletePrompt = ({ promptId }) => {
  * @param {String} promptId id of the prompt
  * @param {String} prompt content of the prompt
  * @param {String} time timestamp of the prompt 
+ * @param {Number} duration duration in seconds before auto-resuming video
  * @returns a promise that resolves if the edition is successful or rejects with an error
  */
 exports.editPrompt = ({ promptId, ...params }) => {

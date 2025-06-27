@@ -7,6 +7,7 @@ const { generateAccessToken } = require('../../controllers/authController');
 const fs = require('fs');
 const sessionsController = require('../../controllers/sessionsController');
 const rootDir = require('app-root-path').path;
+const path = require('path')
 
 const session1 = {
     tableName: 'sessions',
@@ -265,7 +266,10 @@ describe('test GET /getVideoInfo', () => {
             .set("Authorization", "Bearer " + accessToken);
         const sessions = await sessionsController.getSessions({ email: 'user-email', groupId: 'group-id' });
         sessionId = sessions[0].session_id;
-        await sessionsController.uploadVideo({ sessionId, video: { name: 'sample.mp4', data: '' } });
+        const tmpFilePath = path.join(__dirname, 'sample.mp4');
+        fs.writeFileSync(tmpFilePath, 'fake-video-content');
+        const video = { originalname: 'sample.mp4', path: tmpFilePath };
+        await sessionsController.uploadVideo({ sessionId, video });
     });
 
     afterAll(async () => {

@@ -5,6 +5,7 @@ const connection = require('../../models/model');
 const sessionsController = require('../sessionsController');
 const fs = require('fs');
 const rootDir = require('app-root-path').path;
+const path = require('path');
 
 const session1 = {
     tableName: 'sessions',
@@ -296,15 +297,22 @@ describe(`test editSessionInfo`, () => {
 
 describe('test uploadVideo', () => {
     test('uploadVideo rejects with an error if the directory doesn not exist', async () => {
-        await expect(sessionsController.uploadVideo({ sessionId: 'invalid-session', video: { name: 'sample.mp4', data: '' } }))
-            .rejects.toThrow(`ENOENT: no such file or directory, scandir '${rootDir}/${process.env.SESSIONS_DIR}/invalid-session'`);    
+        const tmpFilePath = path.join(__dirname, 'sample.mp4');
+        fs.writeFileSync(tmpFilePath, 'fake-video-content');
+        const video = { originalname: 'sample.mp4', path: tmpFilePath };
+        await expect(sessionsController.uploadVideo({ sessionId: 'invalid-session', video }))
+            .rejects.toThrow("ENOENT: no such file or directory");
+        fs.unlinkSync(tmpFilePath); 
     });
 
     test('uploadVideo resolves and adds the video to the assets directory if the directory exists', async () => {
         await sessionsController.createSession({ email: 'new-session', groupId: 'new-session-group' });
         const res = await sessionsController.getSessions({ groupId: 'new-session-group' });
         const sessionId = res[0].session_id;
-        await expect(sessionsController.uploadVideo({ sessionId, video: { name: 'sample.mp4', data: '' } })).resolves.toEqual();    
+        const tmpFilePath = path.join(__dirname, 'sample.mp4');
+        fs.writeFileSync(tmpFilePath, 'fake-video-content');
+        const video = { originalname: 'sample.mp4', path: tmpFilePath };
+        await expect(sessionsController.uploadVideo({ sessionId, video })).resolves.toEqual();   
     });
 });
 
@@ -313,7 +321,10 @@ describe('test getVideoInfo', () => {
         await sessionsController.createSession({ email: 'new-session', groupId: 'new-session-group' });
         const res = await sessionsController.getSessions({ groupId: 'new-session-group' });
         const sessionId = res[0].session_id;
-        await sessionsController.uploadVideo({ sessionId, video: { name: 'sample.mp4', data: '' } });
+        const tmpFilePath = path.join(__dirname, 'sample.mp4');
+        fs.writeFileSync(tmpFilePath, 'fake-video-content');
+        const video = { originalname: 'sample.mp4', path: tmpFilePath };
+        await sessionsController.uploadVideo({ sessionId, video });
         await expect(sessionsController.getVideoInfo({ sessionId })).resolves.toEqual('sample.mp4');
     });
 
@@ -327,7 +338,10 @@ describe('test getVideoInfo', () => {
         await sessionsController.createSession({ email: 'new-session', groupId: 'new-session-group' });
         const res = await sessionsController.getSessions({ groupId: 'new-session-group' });
         const sessionId = res[0].session_id;
-        await sessionsController.uploadVideo({ sessionId, video: { name: 'sample.mp4', data: '' } });
+        const tmpFilePath = path.join(__dirname, 'sample.mp4');
+        fs.writeFileSync(tmpFilePath, 'fake-video-content');
+        const video = { originalname: 'sample.mp4', path: tmpFilePath };
+        await sessionsController.uploadVideo({ sessionId, video });
         await expect(sessionsController.getVideoInfo({ sessionId })).resolves.toEqual('sample.mp4');
     });
 

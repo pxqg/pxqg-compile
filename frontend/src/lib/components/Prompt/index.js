@@ -14,7 +14,7 @@ export const Prompt = (props) => {
         deletePrompt = () => undefined,
         editPrompt = () => undefined,
     } = props;
-    const { time, prompt: promptContent, prompt_id: promptId } = prompt;
+    const { time, duration, prompt: promptContent, prompt_id: promptId } = prompt;
 
     return <div className={cx(commonStyles.defaultFontFamily, styles.wrapper)}>
         <div className={cx(styles.infoWrapper)}>
@@ -24,6 +24,14 @@ export const Prompt = (props) => {
                     className={cx(styles.timestampInput)}
                     defaultValue={time}
                     onChange={useDebounce(e => editPrompt({ time: e.target.value, promptId }), 1000, [])}
+                />
+            </div>
+            <div className={cx(styles.durationWrapper)}>
+                <span>Duration in seconds:</span>
+                <input
+                    className={cx(styles.durationInput)}
+                    defaultValue={duration || 0}  
+                    onChange={useDebounce(e => editPrompt({ duration: e.target.value, promptId }), 1000, [])}
                 />
             </div>
             <div className={cx(styles.promptWrapper)}>

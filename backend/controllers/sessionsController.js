@@ -175,12 +175,23 @@ exports.uploadVideo = ({ sessionId, video }) => {
     return new Promise((resolve, reject) => {
         const dir = `${rootDir}/${process.env.SESSIONS_DIR}/${sessionId}`;
         fs.readdirSync(dir)?.forEach(f => fs.rmSync(`${dir}/${f}`));
-        fs.writeFile(`${dir}/${video.name}`, video.data, 'binary', err => {
-            if(err) reject(err);
+ 
+        const destPath = `${dir}/${video.originalname}`
+        const readStream = fs.createReadStream(video.path);
+        const writeStream = fs.createWriteStream(destPath);
+
+        readStream.pipe(writeStream);
+
+        writeStream.on('finish', () => {
+            fs.unlinkSync(video.path);
             resolve();
         });
+
+        writeStream.on('error', (err) => {
+            reject(err);
+        });
     });
-}
+};
 
 /**
  * Get info about an uploaded video

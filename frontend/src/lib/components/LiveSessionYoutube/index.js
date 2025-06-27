@@ -36,12 +36,21 @@ export const LiveSessionYoutube = React.forwardRef((props, { videoRef, videoWrap
                     if(data.event === 'infoDelivery' && data.info && data.info.currentTime) {
                         const currentTime = data.info.currentTime;
                         currentTimeRef.current = currentTime;
-                        const floorCurretTime = Math.floor(currentTime);
-                        if(promptsMapRef.current?.has(floorCurretTime)) {
+                        const floorCurrentTime = Math.floor(currentTime);
+                        if(promptsMapRef.current?.has(floorCurrentTime)) {
+                            const { prompt, duration } = promptsMapRef.current?.get(floorCurrentTime);
                             videoRef.current?.pauseVideo();
-                            sendMessage({ message: promptsMapRef.current?.get(floorCurretTime).prompt });
+                            if (isResearcher){
+                                sendMessage({ message: prompt });
+                            }
                             updateVideoStatus({ paused: true, currentTime });
-                            promptsMapRef.current?.delete(floorCurretTime);
+                            promptsMapRef.current?.delete(floorCurrentTime);
+                            if (duration > 0) {
+                                setTimeout(() => {
+                                    videoRef.current?.playVideo();
+                                    updateVideoStatus({ paused: false, currentTime: videoRef.current?.getCurrentTime() });
+                                }, duration * 1000);
+                            }
                         }
                     }
                     else if(data.event === 'onStateChange' && data.info) {

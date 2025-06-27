@@ -7,7 +7,6 @@ require('dotenv').config({
     ? 'test.env'
     : '.env'
 });
-const fileupload = require("express-fileupload");
 const app = express();
 const { Server } = require('socket.io');
 const http = require('http');
@@ -30,7 +29,6 @@ app.use(cors({
 app.use(bodyParser.urlencoded({ extended: true }));
 app.use(bodyParser.json());
 app.use('/assets', express.static(path.join(__dirname, 'assets')));
-app.use(fileupload());
 app.use(session({
   secret: process.env.SESSION_SECRET,
   resave: false,

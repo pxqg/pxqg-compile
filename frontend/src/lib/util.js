@@ -418,10 +418,10 @@ export const getTimeToYYYYMMDDHHMM = (time) => {
  */
 export const getPromptsMap = (prompts = []) => {
     const promptsMap = new Map();
-    for(const { prompt_id, prompt, time } of prompts) {
+    for(const { prompt_id, prompt, time, duration } of prompts) {
         const [hh, mm, ss] = time.split(':');
         const timeInSeconds = parseInt(hh) * 3600 + parseInt(mm) * 60 + parseInt(ss);
-        promptsMap.set(timeInSeconds, { prompt_id, prompt, time: timeInSeconds });
+        promptsMap.set(timeInSeconds, { prompt_id, prompt, time: timeInSeconds, duration: duration || 0 });
     }
     console.log(promptsMap);
     return promptsMap;

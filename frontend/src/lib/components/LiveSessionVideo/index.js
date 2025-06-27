@@ -28,10 +28,19 @@ export const LiveSessionVideo = React.forwardRef((props, videoRef) => {
         const floorCurrentTime = Math.floor(currentTime);
 
         if(promptsMapRef.current?.has(floorCurrentTime)) {
+            const { prompt, duration } = promptsMapRef.current.get(floorCurrentTime);
             videoRef.current?.pause();
-            sendMessage({ message: promptsMapRef.current?.get(floorCurrentTime).prompt });
-            updateVideoStatus({paused: true, currentTime})
+            if (isResearcher) {
+                sendMessage({ message: prompt });
+            }
+            updateVideoStatus({ paused: true, currentTime });
             promptsMapRef.current?.delete(floorCurrentTime);
+            if (duration > 0) {
+                setTimeout(() => {
+                    videoRef.current?.play();
+                    updateVideoStatus({ paused: false, currentTime: videoRef.current?.currentTime });
+                }, duration * 1000);
+            }
         }
     }
 

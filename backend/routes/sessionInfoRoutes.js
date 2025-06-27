@@ -3,6 +3,8 @@ const sessionInfoRouter = express.Router();
 const sessionsController = require('../controllers/sessionsController');
 const authController = require('../controllers/authController');
 const { STATUS } = require('../lib/constants');
+const multer = require("multer");
+const upload = multer({ dest: 'uploads/' }); // Store temp uploaded files in /uploads
 
 sessionInfoRouter.get('/getSessionInfo', authController.authenticateToken, async (req, res) => {
     let sessionInfo = null;
@@ -34,10 +36,10 @@ sessionInfoRouter.get('/getAllParticipants', authController.authenticateToken, a
     res.send({ status: STATUS.SUCCESS, res: { participants }});
 });
 
-sessionInfoRouter.post('/uploadVideo', authController.authenticateToken, async (req, res) => {
+sessionInfoRouter.post('/uploadVideo', authController.authenticateToken, upload.single('file'), async (req, res) => {
     try {
-        await sessionsController.uploadVideo({ sessionId: req.body.sessionId, video: req.files.file });
-    } catch(err) {
+        await sessionsController.uploadVideo({ sessionId: req.body.sessionId, video: req.file });
+    } catch (err) {
         return res.send({ status: STATUS.ERROR });
     }
     res.send({ status: STATUS.SUCCESS });

@@ -66,5 +66,6 @@ CREATE TABLE IF NOT EXISTS prompts (
     prompt_id VARCHAR(36) NOT NULL,
     prompt TEXT NOT NULL,
     time VARCHAR(50) NOT NULL,
+    duration INT NOT NULL DEFAULT 0,
     PRIMARY KEY (prompt_id)
 );
