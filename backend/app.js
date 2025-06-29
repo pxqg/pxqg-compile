@@ -21,7 +21,7 @@ const passport = require("passport");
 const session = require('express-session');
 
 app.use(cors({
-  origin: ["http://www.pxqg.net", "http://pxqg.net", "http://api.pxqg.net"],
+  origin: ["https://www.pxqg.net", "https://pxqg.net", "https://api.pxqg.net"],
   methods: ["GET", "POST", "OPTIONS"],
   allowedHeaders: ["Content-Type", "Authorization"],
   credentials: true
@@ -78,7 +78,7 @@ const server = http.createServer(app);
 //in case server and client run on different urls
 const io = new Server(server, {
   cors: {
-    origin: ["http://www.pxqg.net", "http://pxqg.net", "http://api.pxqg.net"],
+    origin: ["https://www.pxqg.net", "https://pxqg.net", "https://api.pxqg.net"],
     methods: ["GET", "POST"],
     credentials: true
   },
