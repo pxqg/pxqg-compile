@@ -113,6 +113,8 @@
     height: fit-content;
     max-height: 90%;
     padding: 22px;
+    overflow-y: auto;
+    position: relative;
 }
 
 .editRow {
