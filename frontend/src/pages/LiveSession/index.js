@@ -3,7 +3,7 @@ import SendIcon from '../../assets/icons/sendMessage.svg';
 import TextareaAutosize from 'react-textarea-autosize';
 import classNames from 'classnames/bind';
 import styles from './index.module.css';
-import { useActions, useAuth, useLiveMessages, useSession, useSocketIO, useWindowSize, useClickToggle } from "../../lib/hooks";
+import { useActions, useAuth, useLiveMessages, useSession, useSocketIO, useWindowSize, useClickToggle, useButtonsToggle } from "../../lib/hooks";
 import { TopBarLive } from "../../lib/components/TopBarLive";
 import { Action } from "../../lib/components/Action";
 import { Message } from "../../lib/components/Message";
@@ -30,13 +30,14 @@ export const LiveSession = () => {
     const videoWrapperRef = useRef();
     const [clickMarkers, setClickMarkers] = useState([])
     const { allowClicks, participantClicksAllowed,  toggleParticipantClicks, isResearcher } = useClickToggle(socket);
+    const reactionsAllowed = useButtonsToggle(socket);
 
     useEffect(() => {
         messagesRef.current.scrollTop = messagesRef.current.scrollHeight;
     }, [messages]);
 
     const renderVideo = () => {
-        if(sessionType === SESSION_TYPE.VIDEO) return <LiveSessionVideo socket={socket} sendMessage={sendMessage} ref={videoRef}/>;
+        if(sessionType === SESSION_TYPE.VIDEO) return <LiveSessionVideo socket={socket} sendMessage={sendMessage} ref={videoRef} sessionId={sessionId}/>;
         else if(sessionType === SESSION_TYPE.STREAM) return <LiveSessionYoutube socket={socket} sendMessage={sendMessage} ref={{ videoRef, videoWrapperRef }} />;
         else if(sessionType === SESSION_TYPE.CHAT) return <LiveSessionChat socket={socket} ref={videoRef}/>
         else return <></>
@@ -95,12 +96,19 @@ export const LiveSession = () => {
                         ))}
                         </div>}
                 </div>
-                <div className={cx(styles.actions)}>
-                    {actions?.map(action => <Action
-                        action={action}
-                        onClick={actionName => sendMessage({ message: `${name} reacted with ${actionName}` })}
-                    />)}
-                </div>
+                    <div className={cx(styles.actions)}>
+                        {actions?.map(action => (
+                            <Action
+                            key={action.id}
+                            action={action}
+                            onClick={actionName => {
+                                if (!reactionsAllowed) return;
+                                sendMessage({ message: `${name} reacted with ${actionName}` });
+                            }}
+                            disabled={!reactionsAllowed}
+                            />
+                        ))}
+                    </div>  
                 {isResearcher && 
                 <div className={cx(styles.researcherControls)}>
                     <label>

@@ -124,6 +124,16 @@ io.on('connection', (socket) => {
     io.to(sessionId).emit('participantClicksToggled', allowClicks);
   }) 
 
+  // When a prompt is triggered
+  socket.on('allowButtonClicks', ({ sessionId }) => {
+    io.to(sessionId).emit('allowButtonClicks');
+  });
+
+  // When a prompt duration ends
+  socket.on('disableButtonClicks', ({ sessionId }) => {
+    io.to(sessionId).emit('disableButtonClicks');
+  });
+
   // 'clickVideo' event occurs when a participant clicks on the video in a live session
   socket.on('clickVideo', async (pixelInfo) => {
     try {

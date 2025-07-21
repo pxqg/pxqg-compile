@@ -746,6 +746,23 @@ export const useSocketIO = () => {
 }
 
 /**
+ * Enable/disable reaction buttons 
+ */
+export const useButtonsToggle = (socket) => {
+  const [reactionsAllowed, setReactionsAllowed] = useState(false);
+
+    useEffect(() => {
+    const handleShow = () => setReactionsAllowed(true);
+    const handleHide = () => setReactionsAllowed(false);
+
+    socket?.on('allowButtonClicks', handleShow);
+    socket?.on('disableButtonClicks', handleHide);
+    }, []);
+
+  return reactionsAllowed;
+};
+
+/**
  * Use live video
  * @returns current status of the video and a function to update video status
  */

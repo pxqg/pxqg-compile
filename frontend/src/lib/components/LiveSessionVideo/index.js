@@ -12,7 +12,8 @@ const cx = classNames.bind(styles);
 export const LiveSessionVideo = React.forwardRef((props, videoRef) => {
     const {
         socket,
-        sendMessage
+        sendMessage,
+        sessionId
     } = props;
     const { url } = useSessionVideo();
     const isSmall = useWindowSize()?.width < 700;
@@ -33,10 +34,14 @@ export const LiveSessionVideo = React.forwardRef((props, videoRef) => {
             if (isResearcher) {
                 sendMessage({ message: prompt });
             }
+            // Emit to enable reaction buttons
+            socket?.emit('allowButtonClicks', { sessionId });
             updateVideoStatus({ paused: true, currentTime });
             promptsMapRef.current?.delete(floorCurrentTime);
             if (duration > 0) {
                 setTimeout(() => {
+                    // Emit to disable reaction buttons
+                    socket?.emit('disableButtonClicks', { sessionId });
                     videoRef.current?.play();
                     updateVideoStatus({ paused: false, currentTime: videoRef.current?.currentTime });
                 }, duration * 1000);
