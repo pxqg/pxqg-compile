@@ -36,6 +36,16 @@ export const LiveSession = () => {
         messagesRef.current.scrollTop = messagesRef.current.scrollHeight;
     }, [messages]);
 
+    useEffect(() => {
+        if (!socket || !sessionId) return;
+        const handleStartSession = ({ sessionId: incomingId }) => {
+            if (incomingId === sessionId && videoRef.current) {
+                videoRef.current.play();
+            }
+        };
+        socket.on('startSession', handleStartSession);
+    }, [socket, sessionId]);
+
     const renderVideo = () => {
         if(sessionType === SESSION_TYPE.VIDEO) return <LiveSessionVideo socket={socket} sendMessage={sendMessage} ref={videoRef} sessionId={sessionId}/>;
         else if(sessionType === SESSION_TYPE.STREAM) return <LiveSessionYoutube socket={socket} sendMessage={sendMessage} ref={{ videoRef, videoWrapperRef }} />;

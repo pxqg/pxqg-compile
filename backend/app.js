@@ -152,6 +152,11 @@ io.on('connection', (socket) => {
     io.to(sessionId).emit('syncVideoChat');
   });
 
+  // 'startSession' even occurs when the researcher begins playback on all connected clients 
+  socket.on('requestStartSession', ({ sessionId }) => {
+    io.emit('startSession', { sessionId }); 
+  });
+
 });
 
 const magicLogin = new MagicLoginStrategy({

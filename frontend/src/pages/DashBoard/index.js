@@ -1,6 +1,6 @@
 import { TopBar } from '../../lib/components/TopBar';
 import { WINDOW_TYPE } from '../../lib/constants';
-import { useGroups, useSessions, useWindowSize } from '../../lib/hooks';
+import { useGroups, useSessions, useWindowSize, useSocketIO } from '../../lib/hooks';
 import RightArrowIcon from '../../assets/icons/rightArrow.svg';
 import { VerticalDivider } from '../../lib/components/VerticalDivider';
 import classNames from 'classnames/bind';
@@ -21,6 +21,7 @@ export const DashBoard = () => {
     const [showLeftBar, setShowLeftBar] = useState(false);
     const { groups, selectedGroupId, onClickGroup, onEditGroup, onDeleteGroup, onCreateGroup } = useGroups();
     const { sessions, addSession, deleteSession } = useSessions({ selectedGroupId });
+    const socket = useSocketIO();
 
     return <div className={cx(styles.container)} data-testid='DashBoard-wrapper'>
         <TopBar />
@@ -76,6 +77,18 @@ export const DashBoard = () => {
                         onSelect={sessionId => navigate(`/editSession/:${sessionId}`)}
                     />)}
                     <AddSession onClick={addSession}/>
+                    {sessions?.length > 0 && (
+                        <div
+                            className={cx(styles.startAllButton)}
+                            onClick={() => {
+                                sessions.forEach(session => {
+                                    socket.emit("requestStartSession", { sessionId: session.session_id });
+                                });
+                            }}
+                        >
+                            Start All Sessions
+                        </div>
+                    )}
                 </>}
             </div>
         </div>
