@@ -67,12 +67,14 @@ const promptRoutes = require('./routes/promptRoutes');
 app.use('/', promptRoutes);
 
 // for AWS health check
-app.get('/healthcheck', (req, res) => res.send('Hello World!'))
+app.get('/healthcheck', (req, res) => res.send("Backend is alive!"))
 
 // Create a peerJS server for live video chat
 process.env.ENV !== 'test' && PeerServer({ /*host: '3.86.188.121',*/ port: 9001, path: '/stream' });
 
-const server = http.createServer(app);
+const socketApp = express();
+socketApp.get("/healthcheck", (req, res) => res.send("Socket server is alive!"));
+const server = http.createServer(socketApp);
 
 // the socket.io server
 //in case server and client run on different urls
