@@ -1,6 +1,6 @@
 {
   "scripts": {
-    "start": "set ENV=myDB&& set SESSIONS_DIR=assets&& nodemon server.js",
+    "start": "ENV=myDB SESSIONS_DIR=assets nodemon server.js",
     "test": "set ENV=test&& set SESSIONS_DIR=testAssets&& jest --watchAll=false --detectOpenHandles --maxWorkers=1"
   },
   "dependencies": {
