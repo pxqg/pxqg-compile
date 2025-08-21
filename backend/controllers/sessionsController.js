@@ -4,6 +4,10 @@ const { selectFromDB, insertIntoDB, updateTable, deleteFromTable } = require('..
 const { v1: uuidv1 } = require('uuid'); 
 const { SESSION_TYPE } = require('../lib/constants');
 const rootDir = require('app-root-path').path;
+const { S3Client, CreateMultipartUploadCommand, UploadPartCommand, CompleteMultipartUploadCommand, GetObjectCommand, DeleteObjectCommand } = require("@aws-sdk/client-s3")
+const { getSignedUrl } = require("@aws-sdk/s3-request-presigner")
+const s3 = new S3Client({ region: "us-east-2" })
+const bucket = "pxqg-bucket"
 
 /**
  * Get the groups created by a researcher
@@ -166,61 +170,230 @@ exports.editSessionInfo = ({ sessionId, title, scope, source, track, type }) => 
 }
 
 /**
- * Upload the video for a video type session
- * @param {String} sessionId id of the session
- * @param {Object} video the video file
- * @returns a promise that resolves if the upload is successful or rejects with an error 
+ * Initiate a multipart upload to S3
+ * @param {Object} req Express request object
+ * @param {Object} res Express response object
+ * @param {String} req.body.sessionId ID of the session the video belongs to
+ * @param {String} req.body.fileName name of the file being uploaded
+ * @param {String} req.body.contentType MIME type of the file
+ * @returns {Object} response containing the S3 uploadId and key if successful
  */
-exports.uploadVideo = ({ sessionId, video }) => {
-    return new Promise((resolve, reject) => {
-        const dir = `${rootDir}/${process.env.SESSIONS_DIR}/${sessionId}`;
-        fs.readdirSync(dir)?.forEach(f => fs.rmSync(`${dir}/${f}`));
- 
-        const destPath = `${dir}/${video.originalname}`
-        const readStream = fs.createReadStream(video.path);
-        const writeStream = fs.createWriteStream(destPath);
+exports.initiateMultipartUpload = async (req, res) => {
+    const { sessionId, fileName, contentType } = req.body;
 
-        readStream.pipe(writeStream);
+    if (!sessionId || !fileName || !contentType) {
+        return res.send({ status: "ERROR", message: "Missing required fields" });
+    }
 
-        writeStream.on('finish', () => {
-            fs.unlinkSync(video.path);
-            resolve();
+    const key = `sessions/${sessionId}/${fileName}`;
+    try {
+        const command = new CreateMultipartUploadCommand({
+            Bucket: bucket,
+            Key: key,
+            ContentType: contentType,
         });
 
-        writeStream.on('error', (err) => {
-            reject(err);
+        const response = await s3.send(command);
+
+        return res.send({
+            status: "SUCCESS",
+            res: {
+                uploadId: response.UploadId,
+                key,
+            },
         });
-    });
+    } catch (err) {
+        console.error("[Initiate Multipart Upload Error]", err);
+        return res.send({ status: "ERROR", message: err.message });
+    }
 };
 
 /**
- * Get info about an uploaded video
- * @param {String} sessionId id of the session that contains the video
- * @returns a promise that resolves with video info or rejects with an error 
+ * Generate a presigned URL for uploading a single part of a multipart upload
+ * @param {Object} req Express request object
+ * @param {Object} res Express response object
+ * @param {String} req.body.key S3 object key for the multipart upload
+ * @param {String} req.body.uploadId unique ID of the ongoing multipart upload
+ * @param {Number} req.body.partNumber the part number (1-based) being uploaded
+ * @returns {Object} response containing a presigned URL valid for 1 hour
  */
-exports.getVideoInfo = ({ sessionId }) => {
-    return new Promise((resolve, reject) => {
-        const dir = `${rootDir}/${process.env.SESSIONS_DIR}/${sessionId}`;
+exports.generatePresignedPartUrl = async (req, res) => {
+    const { key, uploadId, partNumber } = req.body;
+
+    if (!key || !uploadId || !partNumber) {
+        return res.send({ status: "ERROR", message: "Missing required fields" });
+    }
+
+    try {
+        const command = new UploadPartCommand({
+            Bucket: bucket,
+            Key: key,
+            UploadId: uploadId,
+            PartNumber: partNumber,
+        });
+
+        const signedUrl = await getSignedUrl(s3, command, { expiresIn: 3600 });
+
+        return res.send({
+            status: "SUCCESS",
+            res: { url: signedUrl },
+        });
+    } catch (err) {
+        console.error("[Generate Presigned Part URL Error]", err);
+        return res.send({ status: "ERROR", message: err.message });
+    }
+};
+
+/**
+ * Complete a multipart upload after all parts have been uploaded
+ * @param {Object} req Express request object
+ * @param {Object} res Express response object
+ * @param {String} req.body.uploadId unique ID of the multipart upload
+ * @param {String} req.body.key S3 object key for the upload
+ * @param {Array} req.body.parts array of parts with { ETag, PartNumber }
+ * @param {String} req.body.sessionId ID of the session to update in the database
+ * @returns {Object} response containing the final S3 object location and key
+ */
+exports.completeMultipartUpload = async (req, res) => {
+    const { uploadId, key, parts, sessionId } = req.body;
+
+    if (!uploadId || !key || !parts || !Array.isArray(parts) || !sessionId) {
+        return res.send({ status: "ERROR", message: "Missing or invalid fields" });
+    }
+
+    try {
+        const command = new CompleteMultipartUploadCommand({
+            Bucket: bucket,
+            Key: key,
+            UploadId: uploadId,
+            MultipartUpload: {
+                Parts: parts.map(p => ({
+                    ETag: p.ETag,
+                    PartNumber: p.PartNumber,
+                })),
+            },
+        });
+
+        const result = await s3.send(command);
+
+        // store S3 key to database
+        await new Promise((resolve, reject) => {
+            connection.query(
+                updateTable({
+                    tableName: 'sessions',
+                    values: { source: key },
+                    conditions: { session_id: sessionId }
+                }),
+                err => err ? reject(err) : resolve()
+            );
+        });
+
+        return res.send({
+            status: "SUCCESS",
+            res: {
+                location: result.Location,
+                key: result.Key,
+            },
+        });
+    } catch (err) {
+        console.error("[Complete Multipart Upload Error]", err);
+        return res.send({ status: "ERROR", message: err.message });
+    }
+};
+
+/**
+ * Retrieve information about a video uploaded to S3 for a specific session.
+ * @param {String} sessionId id of the session that contains the video
+ * @returns an object with the video file name, a signed URL for access, and the S3 key
+ */
+exports.getVideoInfo = async ({ sessionId }) => {
+    try {
+        // read key from DB
+        const row = await new Promise((resolve, reject) => {
+            connection.query(
+                selectFromDB({
+                    tableName: 'sessions',
+                    columns: ['source'],
+                    conditions: { session_id: sessionId }
+                }),
+                (err, rows) => (err ? reject(err) : resolve(rows?.[0]))
+            );
+        });
+
+        const key = row?.source || null;
+        if (!key) {
+            return { name: null, url: null, key: null };
+        }
+
+        const name = key.substring(key.lastIndexOf('/') + 1);
+
+        // generate temp signed URL to allow download of the video
+        const getCmd = new GetObjectCommand({ Bucket: bucket, Key: key });
+        const url = await getSignedUrl(s3, getCmd, { expiresIn: 3600 });
+
+        return { name, url, key };
+
+    } catch (err) {
+        console.error("[getVideoInfo Error]", err);
+        return { name: null, url: null, key: null };
+    }
+};
+
+/**
+ * Delete the uploaded video of a session from S3 and clear DB reference
+ * @param {String} sessionId id of the session
+ * @param {String} key S3 object key of the video to delete
+ * @returns a promise that resolves if deletion is successful or rejects with an error
+ */
+exports.deleteVideo = ({ sessionId }) => {
+    return new Promise(async (resolve, reject) => {
         try {
-            !fs.existsSync(dir) && fs.mkdirSync(dir);
-            resolve(fs.readdirSync(dir)[0]);
-        } catch(err) {
+            // look up key from the DB
+            const row = await new Promise((resolve, reject) => {
+                console.log("[deleteVideo] sessionId=", sessionId);
+                connection.query(
+                    selectFromDB({
+                        tableName: 'sessions',
+                        columns: ['source'],
+                        conditions: { session_id: sessionId }
+                    }),
+                    (err, rows) => err ? reject(err) : resolve(rows?.[0])
+                );
+            });
+            if (!row) {
+                console.warn("[deleteVideo] No session found for", sessionId);
+                return resolve(); // or reject with a 404 if you prefer
+            }
+            console.log("row", row)
+            const key = row?.source;
+            console.log("key", key)
+            if (!key) return resolve();
+
+            // delete video object from S3
+            const command = new DeleteObjectCommand({
+                Bucket: bucket,
+                Key: key,
+            });
+            await s3.send(command);
+
+            // clear video reference in DB
+            await new Promise((resolve, reject) => {
+                connection.query(
+                    updateTable({
+                        tableName: 'sessions',
+                        values: { source: "" },
+                        conditions: { session_id: sessionId }
+                    }),
+                    err => (err ? reject(err) : resolve())
+                );
+            });
+
+            resolve();
+        } catch (err) {
             reject(err);
         }
     });
-}
-
-/**
- * Delete the uploaded video of a session
- * @param {String} sessionId id of the session
- * @returns a promise that resolves if the deletion is successful or rejects with an error
- */
-exports.deleteVideo = ({ sessionId }) => {
-    return new Promise((resolve, reject) => {
-        fs.existsSync(`${rootDir}/${process.env.SESSIONS_DIR}/${sessionId}`) && fs.rm(`${rootDir}/${process.env.SESSIONS_DIR}/${sessionId}`, { recursive: true }, err => err && reject(err));
-        resolve();
-    });
-}
+};
 
 /**
  * Get all sessions accessible to a participant

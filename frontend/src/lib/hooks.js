@@ -641,7 +641,7 @@ export const usePixels = () => {
  */
 export const useSessionVideo = () => {
     const sessionId = useParams()?.sessionId?.substring(1);
-    const { get, post, postFile } = useFetch({ dependencies: [], host: process.env.REACT_APP_HOST_URL });
+    const { get, post } = useFetch({ dependencies: [], host: process.env.REACT_APP_HOST_URL });
     const [name, setName] = useState('');
     const [url, setUrl] = useState('');
 
@@ -652,7 +652,7 @@ export const useSessionVideo = () => {
                     const { status, res } = response;
                     if(status === RESPONSE_STATUS.SUCCESS) {
                         setName(res.name);
-                        setUrl(`${process.env.REACT_APP_HOST_URL}/assets/${sessionId}/${res.name}`);
+                        setUrl(res.url);
                     }
                     else toast('Error getting video info');
                 })
@@ -660,17 +660,79 @@ export const useSessionVideo = () => {
         }
     }
 
-    const onUpload = (e) => {
-        const video = new FormData();
-        video.append('file', e.target.files[0]);
-        video.append('sessionId', sessionId);
-        postFile({ route: '/uploadVideo', file: video })
-            .then(response => {
-                const { status } = response;
-                if(status === RESPONSE_STATUS.SUCCESS) getVideoInfo();
-                else toast('Error uploading video');
-            })
-            .catch(() => toast('Error uploading video'))
+    const onUpload = async (e) => {
+        const file = e.target.files[0];
+        if (!file || !sessionId) return;
+
+        const fileName = file.name;
+        const contentType = file.type;
+        const PART_SIZE = 10 * 1024 * 1024; // 10MB
+        const totalParts = Math.ceil(file.size / PART_SIZE);
+        console.log(`[Upload] File selected: ${fileName}, size=${file.size}, type=${contentType}`);
+        console.log(`[Upload] Total parts to upload: ${totalParts}`);
+
+        try {
+            // initiate multipart upload
+            const { res: initData, status: initStatus } = await post({ route: '/uploadVideo/initiate', params: { sessionId, fileName, contentType }});
+            if (initStatus !== RESPONSE_STATUS.SUCCESS) {
+                throw new Error('Initiate failed')
+            }
+            console.log(`[Upload] Multipart upload initiated successfully`);
+            console.log(`[Upload] UploadId: ${initData.uploadId}, Key: ${initData.key}`);
+
+            const { uploadId, key } = initData;
+
+            // upload each part
+            const uploadPromises = [];
+            for (let partNumber = 1; partNumber <= totalParts; partNumber++) {
+                const start = (partNumber - 1) * PART_SIZE;
+                const end = Math.min(partNumber * PART_SIZE, file.size);
+                const partData = file.slice(start, end);
+
+                // get presigned URL for the data part
+                const { res: urlData, status: presignStatus } = await post({
+                    route: '/uploadVideo/presign',
+                    params: { key, uploadId, partNumber },
+                });
+                
+                if (presignStatus !== RESPONSE_STATUS.SUCCESS) {
+                    throw new Error("Presign failed");  
+                } 
+
+                console.log(`[Upload] Presigned URL retrieved for part ${partNumber}`);
+                const { url } = urlData
+
+                // upload part to S3
+                const partUpload = fetch(url, {
+                    method: 'PUT',
+                    body: partData,
+                }).then(async (resp) => {
+                    if (!resp.ok) throw new Error(`Upload failed for part ${partNumber}`);
+                    const ETag = resp.headers.get('ETag').replace(/"/g, '');
+                    return { ETag, PartNumber: partNumber };
+                });
+
+                uploadPromises.push(partUpload);
+            }
+
+            const parts = await Promise.all(uploadPromises);
+
+            // complete multipart upload 
+            const { status: completeStatus } = await post({
+                route: '/uploadVideo/complete',
+                params: { uploadId, key, parts, sessionId },
+            });
+            if (completeStatus !== RESPONSE_STATUS.SUCCESS) {
+                throw new Error("Complete failed");
+            }
+
+            console.log(`[Upload] Multipart upload completed successfully`);
+            getVideoInfo();
+            toast("Video uploaded successfully");
+        } catch (err) {
+            console.error(err);
+            toast("Error uploading video"); 
+        }
     }
 
     const deleteVideo = () => {
@@ -688,6 +750,22 @@ export const useSessionVideo = () => {
 
     return { onUpload, deleteVideo, name, url };
 }
+
+/**
+✅ Frontend Updates
+
+Replace your onUpload() handler with multipart upload logic:
+
+Send file info to /uploadVideo/initiate
+
+Slice file into chunks (≥5MB)
+
+Request presigned URLs for each chunk from /uploadVideo/presign
+
+Upload via fetch(PUT) using each URL
+
+Collect ETags and complete with /uploadVideo/complete
+ */
 
 /**
  * Use code segment for live messages

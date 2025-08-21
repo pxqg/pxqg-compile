@@ -77,13 +77,24 @@ export const EditSession = () => {
                             isMulti={false}
                             value={{ label: selectedType, value: selectedType }}
                             onChange={({ value }) => {
-                                editSessionInfo({ 
-                                    type: value,
-                                    ...(value !== SESSION_TYPE.STREAM && { source: '' })
-                                });
+                                const fromVideo = selectedType === SESSION_TYPE.VIDEO;
+                                const toVideo = value === SESSION_TYPE.VIDEO;
+                                const toStream = value === SESSION_TYPE.STREAM;
+                                const fromStream = selectedType === SESSION_TYPE.STREAM;
+
+                                // always update type and local state
+                                editSessionInfo({ type: value });
                                 setSelectedType(value);
-                                value !== SESSION_TYPE.VIDEO && deleteVideo();
-                                value !== SESSION_TYPE.STREAM && setSource('');
+                                if (fromVideo && !toVideo) {
+                                    // leaving VIDEO: delete S3 + clear DB
+                                    deleteVideo();
+                                    setSource('');
+                                } else if (fromStream && !toStream) {
+                                    // leaving STREAM: clear DB + local
+                                    editSessionInfo({ source: '' });
+                                    setSource('');
+                                }
+                                // else: entering VIDEO/STREAM from CHAT or other → source already empty; no action needed
                             }}
                         />
                         {selectedType === SESSION_TYPE.STREAM &&<EditSessionInputRow

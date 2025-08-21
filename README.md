@@ -266,6 +266,74 @@ The "pxqg.net" domain name should be available in Route 53. If not, see KurtXiao
         }
     ],
     ```
+    
+### Create and Setup S3 Bucket
+1. Navigate to `S3`
+2. Click `Create bucket`
+3. In General configuration, set `Bucket name` - `"pxqg-bucket"`
+4. Click `Create bucket`
+5. Navigate to `IAM`
+6. Click on `Policies` in the left sidebar
+7. Click `Create policy`
+8. Select "JSON" and paste:
+```json
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Action": [
+        "s3:PutObject",
+        "s3:GetObject",
+        "s3:DeleteObject"
+      ],
+      "Resource": "arn:aws:s3:::pxqg-bucket/*"
+    }
+  ]
+}
+```
+9. Click `Next`
+10. Enter "S3ECSTaskPolicy" for `Policy name`
+11. Click `Create policy`
+12. Click on `Roles` in the left sidebar
+13. Click `Create role`
+14. Ensure `AWS service` is selected; In `Use case`, select "Elastic Container Service" and then click "Elastic Container Service Task"
+15. In Permissions policy, look for and select the policy we created "S3ECSTaskPolicy"
+16. Click `Next`
+17. Enter "S3ECSRole" for `Role name`
+18. Navigate to `ECS`
+19. Select "Task definitions" in the left sidebar
+20. Click "Create new revision"
+21. Add "S3ECSRole" for `Task role` in `Infrastructure requirements`
+22. Click `Create`
+23. Navigate to `S3`
+24. Click `"pxqg-bucket"`
+25. Click `Permissions`
+26. Scroll down to CORS and add the following:
+```bash
+[
+    {
+        "AllowedHeaders": [
+            "*"
+        ],
+        "AllowedMethods": [
+            "PUT",
+            "GET",
+            "POST",
+            "HEAD"
+        ],
+        "AllowedOrigins": [
+            "http://localhost:3000",
+            "https://pxqg.net"
+        ],
+        "ExposeHeaders": [
+            "ETag",
+            "x-amz-version-id"
+        ],
+        "MaxAgeSeconds": 3000
+    }
+]
+```
 
 ### Edit Environment Variables in the Application
 1. Navigate to `./frontend/.env`

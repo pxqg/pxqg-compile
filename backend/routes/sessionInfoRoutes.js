@@ -3,8 +3,6 @@ const sessionInfoRouter = express.Router();
 const sessionsController = require('../controllers/sessionsController');
 const authController = require('../controllers/authController');
 const { STATUS } = require('../lib/constants');
-const multer = require("multer");
-const upload = multer({ dest: 'uploads/' }); // Store temp uploaded files in /uploads
 
 sessionInfoRouter.get('/getSessionInfo', authController.authenticateToken, async (req, res) => {
     let sessionInfo = null;
@@ -36,23 +34,40 @@ sessionInfoRouter.get('/getAllParticipants', authController.authenticateToken, a
     res.send({ status: STATUS.SUCCESS, res: { participants }});
 });
 
-sessionInfoRouter.post('/uploadVideo', authController.authenticateToken, upload.single('file'), async (req, res) => {
+// Initiate multipart upload session
+sessionInfoRouter.post('/uploadVideo/initiate', authController.authenticateToken, async (req, res) => {
     try {
-        await sessionsController.uploadVideo({ sessionId: req.body.sessionId, video: req.file });
+        await sessionsController.initiateMultipartUpload(req, res);
     } catch (err) {
         return res.send({ status: STATUS.ERROR });
     }
-    res.send({ status: STATUS.SUCCESS });
+});
+
+// Generate a presigned URL for one upload part
+sessionInfoRouter.post('/uploadVideo/presign', authController.authenticateToken, async (req, res) => {
+    try {
+        await sessionsController.generatePresignedPartUrl(req, res);
+    } catch (err) {
+        return res.send({ status: STATUS.ERROR });
+    }
+});
+
+// Complete the multipart upload after all parts are uploaded
+sessionInfoRouter.post('/uploadVideo/complete', authController.authenticateToken, async (req, res) => {
+    try {
+        await sessionsController.completeMultipartUpload(req, res);
+    } catch (err) {
+        return res.send({ status: STATUS.ERROR });
+    }
 });
 
 sessionInfoRouter.get('/getVideoInfo', authController.authenticateToken, async (req, res) => {
-    let name = null;
     try {
-        name = await sessionsController.getVideoInfo(req.query);
+        result = await sessionsController.getVideoInfo(req.query);
     } catch(err) {
         return res.send({ status: STATUS.ERROR });
     }
-    res.send({ status: STATUS.SUCCESS, res: { name } });
+    res.send({ status: STATUS.SUCCESS, res: result });
 });
 
 sessionInfoRouter.post('/deleteVideo', authController.authenticateToken, async (req, res) => {
