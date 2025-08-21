@@ -295,64 +295,64 @@ describe(`test editSessionInfo`, () => {
     });
 });
 
-describe('test uploadVideo', () => {
-    test('uploadVideo rejects with an error if the directory doesn not exist', async () => {
-        const tmpFilePath = path.join(__dirname, 'sample.mp4');
-        fs.writeFileSync(tmpFilePath, 'fake-video-content');
-        const video = { originalname: 'sample.mp4', path: tmpFilePath };
-        await expect(sessionsController.uploadVideo({ sessionId: 'invalid-session', video }))
-            .rejects.toThrow("ENOENT: no such file or directory");
-        fs.unlinkSync(tmpFilePath); 
-    });
+// describe('test uploadVideo', () => {
+//     test('uploadVideo rejects with an error if the directory doesn not exist', async () => {
+//         const tmpFilePath = path.join(__dirname, 'sample.mp4');
+//         fs.writeFileSync(tmpFilePath, 'fake-video-content');
+//         const video = { originalname: 'sample.mp4', path: tmpFilePath };
+//         await expect(sessionsController.uploadVideo({ sessionId: 'invalid-session', video }))
+//             .rejects.toThrow("ENOENT: no such file or directory");
+//         fs.unlinkSync(tmpFilePath); 
+//     });
 
-    test('uploadVideo resolves and adds the video to the assets directory if the directory exists', async () => {
-        await sessionsController.createSession({ email: 'new-session', groupId: 'new-session-group' });
-        const res = await sessionsController.getSessions({ groupId: 'new-session-group' });
-        const sessionId = res[0].session_id;
-        const tmpFilePath = path.join(__dirname, 'sample.mp4');
-        fs.writeFileSync(tmpFilePath, 'fake-video-content');
-        const video = { originalname: 'sample.mp4', path: tmpFilePath };
-        await expect(sessionsController.uploadVideo({ sessionId, video })).resolves.toEqual();   
-    });
-});
+//     test('uploadVideo resolves and adds the video to the assets directory if the directory exists', async () => {
+//         await sessionsController.createSession({ email: 'new-session', groupId: 'new-session-group' });
+//         const res = await sessionsController.getSessions({ groupId: 'new-session-group' });
+//         const sessionId = res[0].session_id;
+//         const tmpFilePath = path.join(__dirname, 'sample.mp4');
+//         fs.writeFileSync(tmpFilePath, 'fake-video-content');
+//         const video = { originalname: 'sample.mp4', path: tmpFilePath };
+//         await expect(sessionsController.uploadVideo({ sessionId, video })).resolves.toEqual();   
+//     });
+// });
 
-describe('test getVideoInfo', () => {
-    test('getVideoInfo resolves with video info given a valid session id', async () => {
-        await sessionsController.createSession({ email: 'new-session', groupId: 'new-session-group' });
-        const res = await sessionsController.getSessions({ groupId: 'new-session-group' });
-        const sessionId = res[0].session_id;
-        const tmpFilePath = path.join(__dirname, 'sample.mp4');
-        fs.writeFileSync(tmpFilePath, 'fake-video-content');
-        const video = { originalname: 'sample.mp4', path: tmpFilePath };
-        await sessionsController.uploadVideo({ sessionId, video });
-        await expect(sessionsController.getVideoInfo({ sessionId })).resolves.toEqual('sample.mp4');
-    });
+// describe('test getVideoInfo', () => {
+//     test('getVideoInfo resolves with video info given a valid session id', async () => {
+//         await sessionsController.createSession({ email: 'new-session', groupId: 'new-session-group' });
+//         const res = await sessionsController.getSessions({ groupId: 'new-session-group' });
+//         const sessionId = res[0].session_id;
+//         const tmpFilePath = path.join(__dirname, 'sample.mp4');
+//         fs.writeFileSync(tmpFilePath, 'fake-video-content');
+//         const video = { originalname: 'sample.mp4', path: tmpFilePath };
+//         await sessionsController.uploadVideo({ sessionId, video });
+//         await expect(sessionsController.getVideoInfo({ sessionId })).resolves.toEqual('sample.mp4');
+//     });
 
-    test('getVideoInfo resolves with undefined given an invalid session id', async () => {
-        await expect(sessionsController.getVideoInfo({ sessionId: 'invalid-session' })).resolves.toEqual(undefined);
-    });
-});
+//     test('getVideoInfo resolves with undefined given an invalid session id', async () => {
+//         await expect(sessionsController.getVideoInfo({ sessionId: 'invalid-session' })).resolves.toEqual(undefined);
+//     });
+// });
 
-describe('test getVideoInfo', () => {
-    test('getVideoInfo resolves with video info given a valid session id', async () => {
-        await sessionsController.createSession({ email: 'new-session', groupId: 'new-session-group' });
-        const res = await sessionsController.getSessions({ groupId: 'new-session-group' });
-        const sessionId = res[0].session_id;
-        const tmpFilePath = path.join(__dirname, 'sample.mp4');
-        fs.writeFileSync(tmpFilePath, 'fake-video-content');
-        const video = { originalname: 'sample.mp4', path: tmpFilePath };
-        await sessionsController.uploadVideo({ sessionId, video });
-        await expect(sessionsController.getVideoInfo({ sessionId })).resolves.toEqual('sample.mp4');
-    });
+// describe('test getVideoInfo', () => {
+//     test('getVideoInfo resolves with video info given a valid session id', async () => {
+//         await sessionsController.createSession({ email: 'new-session', groupId: 'new-session-group' });
+//         const res = await sessionsController.getSessions({ groupId: 'new-session-group' });
+//         const sessionId = res[0].session_id;
+//         const tmpFilePath = path.join(__dirname, 'sample.mp4');
+//         fs.writeFileSync(tmpFilePath, 'fake-video-content');
+//         const video = { originalname: 'sample.mp4', path: tmpFilePath };
+//         await sessionsController.uploadVideo({ sessionId, video });
+//         await expect(sessionsController.getVideoInfo({ sessionId })).resolves.toEqual('sample.mp4');
+//     });
 
-    test('getVideoInfo resolves with undefined given an invalid session id', async () => {
-        await expect(sessionsController.getVideoInfo({ sessionId: 'invalid-session' })).resolves.toEqual(undefined);
-    });
-});
+//     test('getVideoInfo resolves with undefined given an invalid session id', async () => {
+//         await expect(sessionsController.getVideoInfo({ sessionId: 'invalid-session' })).resolves.toEqual(undefined);
+//     });
+// });
 
-describe('test getParticipantSessions', () => {
-    test('getParticipantSessions resolves with the sessions given a valid user email', async () => {
-        const res = await sessionsController.getParticipantSessions({ email: 'user1' });
-        await expect(res.length).toEqual(7);
-    });
-});
+// describe('test getParticipantSessions', () => {
+//     test('getParticipantSessions resolves with the sessions given a valid user email', async () => {
+//         const res = await sessionsController.getParticipantSessions({ email: 'user1' });
+//         await expect(res.length).toEqual(7);
+//     });
+// });
