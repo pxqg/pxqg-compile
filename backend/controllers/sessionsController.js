@@ -35,7 +35,7 @@ exports.getSessions = ({ email, groupId }) => {
         connection.query(selectFromDB({
             columns: ['type', 'title', 'session_id'],
             tableName: 'sessions',
-            conditions: { creator_email: email, group_id: groupId }
+            conditions: { group_id: groupId }
         }), (err, res) => {
             if(err) reject(err);
             resolve(res);
@@ -52,7 +52,7 @@ exports.getSessions = ({ email, groupId }) => {
 exports.createGroup = ({ email, title = 'Default' }) => {
     return new Promise((resolve, reject) => {
         const groupId = uuidv1();
-        connection.query(insertIntoDB({ tableName: 'session_groups', values: { title, group_id: groupId, creator_email: email }}), err => {
+        connection.query(insertIntoDB({ tableName: 'session_groups', values: { title, group_id: groupId }}), err => {
             if(err) reject(err);
             resolve();
         });
@@ -82,7 +82,7 @@ exports.editGroup = ({ title, groupId }) => {
  */
 exports.deleteGroup = ({ groupId, email }) => {
     return new Promise((resolve, reject) => {
-        connection.query(deleteFromTable({ tableName: 'session_groups', conditions: { group_id: groupId, creator_email: email }}), err => {
+        connection.query(deleteFromTable({ tableName: 'session_groups', conditions: { group_id: groupId }}), err => {
             if(err) reject(err);
             resolve();
         });
