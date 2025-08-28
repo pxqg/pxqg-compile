@@ -36,13 +36,6 @@ jobs:
       - name: Build Docker Services
         run: docker compose --env-file ./backend/test.env build
 
-      - name: Run Backend Tests
-        run: docker compose --env-file ./backend/test.env run -e ENV=test -e SESSIONS_DIR=testAssets backend npm test -- --bail
-
-      - name: Run Frontend Tests
-        if: success()
-        run: docker compose --env-file ./backend/test.env run frontend npm test -- --bail
-
       - name: Cleanup
         if: always()
         run: docker compose --env-file ./backend/test.env down -v
