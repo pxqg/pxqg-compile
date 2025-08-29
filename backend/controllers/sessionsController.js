@@ -17,7 +17,7 @@ const bucket = "pxqg-bucket"
  */
 exports.getGroups = ({ email, groupId }) => {
     return new Promise((resolve, reject) => {
-        connection.query(selectFromDB({ columns: ['group_id', 'title'], tableName: 'session_groups', conditions: { group_id: groupId }}), (err, res) => {
+        connection.query(selectFromDB({ columns: ['group_id', 'title'], tableName: 'session_groups', conditions: { 1 : "1" } }), (err, res) => {
             if(err) reject(err);
             resolve(res);
         });

@@ -324,7 +324,7 @@ The "pxqg.net" domain name should be available in Route 53. If not, see KurtXiao
         ],
         "AllowedOrigins": [
             "http://localhost:3000",
-            "https://pxqg.net"
+            "https://www.pxqg.net"
         ],
         "ExposeHeaders": [
             "ETag",
