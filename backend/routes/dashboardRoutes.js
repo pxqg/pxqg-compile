@@ -6,7 +6,7 @@ const { STATUS } = require('../lib/constants');
 const connection = require('../models/model');
 const { pickProperties } = require('../lib/util');
 
-dashboardRouter.get('/getGroups', async (req, res) => {
+dashboardRouter.get('/getGroups', authController.authenticateToken, async (req, res) => {
     let groups = [];
     try {
         groups = await sessionsController.getGroups(req.query);
