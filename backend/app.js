@@ -161,59 +161,59 @@ io.on('connection', (socket) => {
 
 });
 
-const magicLogin = new MagicLoginStrategy({
-  secret: process.env.MAGIC_LINK_SECRET,
-  callbackUrl: "/auth/magiclogin/callback",
+// const magicLogin = new MagicLoginStrategy({
+//   secret: process.env.MAGIC_LINK_SECRET,
+//   callbackUrl: "/auth/magiclogin/callback",
 
-  sendMagicLink: async (destination, href) => {
-    const transporter = nodemailer.createTransport({
-      service: "gmail",
-      auth: {
-        user: process.env.SMTP_USER,
-        pass: process.env.SMTP_PASS
-      }
-    })
+//   sendMagicLink: async (destination, href) => {
+//     const transporter = nodemailer.createTransport({
+//       service: "gmail",
+//       auth: {
+//         user: process.env.SMTP_USER,
+//         pass: process.env.SMTP_PASS
+//       }
+//     })
 
-    try {
-      await transporter.sendMail({
-        from: process.env.SMTP_USER,
-        to: destination,
-        subject: "Magic Login Link",
-        text: `Click this link to verify your email: ${process.env.BACKEND_URL}${href}`
-      })
-    } catch (err) {
-      console.log("error sending magic link: ", err);
-      throw err;
-    }
-  },
-  verify: async(payload, callback) => {
-    try {
-      const user = await authController.getUserByEmail(payload.destination);
-      if (user) {
-        callback(null, user);
-      } else {
-        callback(null, { email: payload.destination, needsRegistration: true });
-      }
-    } catch (err) {
-      callback(err);
-    }
-  },
-  jwtOptions: {
-    expiresIn: "1h"
-  }
-})
+//     try {
+//       await transporter.sendMail({
+//         from: process.env.SMTP_USER,
+//         to: destination,
+//         subject: "Magic Login Link",
+//         text: `Click this link to verify your email: ${process.env.BACKEND_URL}${href}`
+//       })
+//     } catch (err) {
+//       console.log("error sending magic link: ", err);
+//       throw err;
+//     }
+//   },
+//   verify: async(payload, callback) => {
+//     try {
+//       const user = await authController.getUserByEmail(payload.destination);
+//       if (user) {
+//         callback(null, user);
+//       } else {
+//         callback(null, { email: payload.destination, needsRegistration: true });
+//       }
+//     } catch (err) {
+//       callback(err);
+//     }
+//   },
+//   jwtOptions: {
+//     expiresIn: "1h"
+//   }
+// })
 
-passport.use(magicLogin);
+// passport.use(magicLogin);
 
-app.post("/auth/magiclogin", magicLogin.send);
+// app.post("/auth/magiclogin", magicLogin.send);
 
-app.get("/auth/magiclogin/callback", passport.authenticate("magiclogin", { session: false }), (req, res) => {
-    if (req.user.needsRegistration) {
-      return res.redirect(`${process.env.FRONTEND_URL}/signup`);
-    } else {
-      return res.redirect(`${process.env.FRONTEND_URL}/authcallback?email=${encodeURIComponent(req.user.email)}`);
-    }
-});
+// app.get("/auth/magiclogin/callback", passport.authenticate("magiclogin", { session: false }), (req, res) => {
+//     if (req.user.needsRegistration) {
+//       return res.redirect(`${process.env.FRONTEND_URL}/signup`);
+//     } else {
+//       return res.redirect(`${process.env.FRONTEND_URL}/authcallback?email=${encodeURIComponent(req.user.email)}`);
+//     }
+// });
 
 module.exports = {
   app,

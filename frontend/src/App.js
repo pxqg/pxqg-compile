@@ -14,7 +14,6 @@ import { Layout } from "./pages/Layout";
 import { LiveSession } from "./pages/LiveSession/index.js";
 import { Sessions } from "./pages/Sessions";
 import { SignUp } from "./pages/SignUp";
-import { AuthCallback } from "./pages/AuthCallback";
 
 export const App = () => {
     return <AuthenticationProvider>
@@ -29,7 +28,6 @@ export const App = () => {
                     <Route path='editSession/:sessionId' element={<EditSession />} />
                     <Route path='liveSession/:sessionId' element={<LiveSession />} />
                     {<Route path='*' element={<Home />}/>}
-                    <Route path = "authcallback" element = {< AuthCallback/>} />
                 </Route>
             </Routes>
         </BrowserRouter>
