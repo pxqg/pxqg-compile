@@ -31,16 +31,16 @@ export const TopBar = () => {
                 data-testid='topbar-caption'
                 className={cx(styles.caption, commonStyles.defaultFontFamily, { [styles.mobile]: isMobile })}
             >{`Hello, ${name}`}</span>
-            <img
+            {/* <img
                 data-testid='topbar-delete-user'
                 className={cx(styles.icon, styles.leftmostIcon, { [styles.mobile]: isMobile })}
                 src={DeleteUserIcon}
                 data-tip data-for='delete-user'
                 onClick={onDeleteUser}
-            />
+            /> */}
             <img
                 data-testid='topbar-log-out'
-                className={cx(styles.icon, { [styles.mobile]: isMobile })}
+                className={cx(styles.icon, styles.leftmostIcon, { [styles.mobile]: isMobile })}
                 src={LogOutIcon}
                 data-tip data-for='log-out'
                 onClick={() => removeCookie({ key: 'refreshToken' })}

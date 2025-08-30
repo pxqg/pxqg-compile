@@ -40,6 +40,7 @@ export const LiveSession = () => {
         if (!socket || !sessionId) return;
         const handleStartSession = ({ sessionId: incomingId }) => {
             if (incomingId === sessionId && videoRef.current) {
+                videoRef.current.muted = false;
                 videoRef.current.play();
             }
         };
