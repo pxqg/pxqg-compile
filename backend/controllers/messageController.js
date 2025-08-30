@@ -36,16 +36,23 @@ exports.editMessage = ({ messageId, message }) => {
  * @param {String} message the new message
  * @param {String} name name of the person who sends the message
  * @param {String} sessionId id of the session
- * @returns a promise that resolves if the addition is successful or rejects with an error
+ * @returns Promise<void>
  */
 exports.addMessage = ({ message, name, sessionId }) => {
-    return new Promise((resolve, reject) => {
-        connection.query(insertIntoDB({ tableName: 'messages', values: { session_id: sessionId, message_id: uuidv1(), message, name, time: new Date().getTime() } }), err => {
-            if(err) reject(err);
-            resolve();
-        });
+  return new Promise((resolve, reject) => {
+    const sql = `
+      INSERT INTO messages (session_id, message_id, message, name, time)
+      VALUES (?, ?, ?, ?, ?)
+    `;
+    const params = [sessionId, uuidv1(), message, name, Date.now()];
+
+    connection.query(sql, params, (err) => {
+      if (err) return reject(err);
+      resolve();
     });
-}
+  });
+};
+
 
 /**
  * Delete a message
