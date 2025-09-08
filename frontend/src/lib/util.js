@@ -367,7 +367,15 @@ export const exportToCSV = (data) => {
         const res = [];
         res.push(Object.keys(data[0]));
         data.forEach(x => res.push(Object.values(x)));
-        res.forEach(row => csvContent += row.join(',') + '\n');
+        res.forEach(row => {
+        const escaped = row.map(v => {
+            const s = v == null ? '' : String(v).replace(/"/g, '""');
+            // Always wrap in quotes so commas/empties don't break columns
+            return `"${s}"`;
+        });
+        csvContent += escaped.join(',') + '\n';
+        });
+
     }
     const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8,' });
     const objUrl = URL.createObjectURL(blob);
