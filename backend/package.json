@@ -18,11 +18,11 @@
     "nodemon": "^3.1.7",
     "passport": "^0.7.0",
     "passport-magic-login": "^1.2.2",
-    "peer": "^0.6.1",
+    "peer": "^1.0.2",
     "peerjs": "^1.4.7",
     "socket.io": "^4.5.2",
-    "uuid": "^9.0.0",
-    "@aws-sdk/client-s3": "^3.645.0",
+    "uuid": "^14.0.0",
+    "@aws-sdk/client-s3": "^3.1041.0",
     "@aws-sdk/s3-request-presigner": "^3.645.0"
   },
   "devDependencies": {
